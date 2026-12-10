@@ -59,3 +59,8 @@ test("delivery saves ignore responses from a previous workspace", () => {
   assert.match(page, /requestOrganizationId !== organizationId/);
   assert.match(page, /saveRequestId\.current \+= 1/);
 });
+
+test("delivery handoff fields remain locked while a save is in progress", () => {
+  assert.equal((page.match(/disabled=\{savingDelivery\}/g) || []).length, 5);
+  assert.match(page, /savingDelivery \? "Saving…"/);
+});
