@@ -26,8 +26,13 @@ export function BuyerOrderTracking({ orderId }: { orderId: string }) {
   const [data, setData] = useState<TrackingData | null>(null);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(true);
+  const [refreshing, setRefreshing] = useState(false);
+  const [refreshKey, setRefreshKey] = useState(0);
 
   useEffect(() => {
+    if (data) setRefreshing(true);
+    else setLoading(true);
+    setError("");
     if (tokenRef.current === null) {
       tokenRef.current = window.location.hash.slice(1);
       if (tokenRef.current) {
@@ -35,7 +40,7 @@ export function BuyerOrderTracking({ orderId }: { orderId: string }) {
       }
     }
     const token = tokenRef.current;
-    if (!token) { setError("The private tracking token is missing. Open the original link from your order confirmation."); setLoading(false); return; }
+    if (!token) { setError("The private tracking token is missing. Open the original link from your order confirmation."); setLoading(false); setRefreshing(false); return; }
     let cancelled = false;
     fetch("/api/orders/track", {
       method: "POST", headers: { "Content-Type": "application/json" },
@@ -46,12 +51,12 @@ export function BuyerOrderTracking({ orderId }: { orderId: string }) {
       if (!cancelled) setData(payload);
     }).catch((cause) => {
       if (!cancelled) setError(cause instanceof Error ? cause.message : "Could not load tracking.");
-    }).finally(() => { if (!cancelled) setLoading(false); });
+    }).finally(() => { if (!cancelled) { setLoading(false); setRefreshing(false); } });
     return () => { cancelled = true; };
-  }, [orderId]);
+  }, [orderId, refreshKey]);
 
   if (loading) return <p className="text-sm text-zinc-500">Loading your order status…</p>;
-  if (error || !data) return <p role="alert" className="rounded-xl border border-zinc-200 p-4 text-sm text-zinc-600 dark:border-zinc-800">{error || "Order tracking is unavailable."}</p>;
+  if (!data) return <p role="alert" className="rounded-xl border border-zinc-200 p-4 text-sm text-zinc-600 dark:border-zinc-800">{error || "Order tracking is unavailable."}</p>;
   const { order, items, orderEvents, delivery, deliveryEvents } = data;
   const carrierUrl = delivery ? safeCarrierUrl(delivery.trackingUrl) : null;
   return <div className="grid gap-6">
