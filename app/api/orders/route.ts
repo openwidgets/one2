@@ -1,0 +1,56 @@
+import { NextResponse } from "next/server";
+import { createClient } from "@/lib/supabase/server";
+import { enforceRateLimit } from "@/lib/security/rate-limit";
+import { readJsonBody } from "@/lib/security/request-validation";
+
+export const runtime = "nodejs";
+
+export async function POST(request: Request) {
+  const ip = request.headers.get("x-real-ip") || "unknown";
+  const limited = await enforceRateLimit({ key: `public-order:${ip}`, limit: 5, windowSeconds: 600 });
+  if (limited) return limited;
+
+  const parsed = await readJsonBody<Record<string, unknown>>(request, 12000);
+  if (!parsed.ok) return NextResponse.json({ error: parsed.error }, { status: parsed.status });
+  const body = parsed.data;
+  if (typeof body.slug !== "string" || typeof body.name !== "string" ||
+      typeof body.contact !== "string" || !Array.isArray(body.items)) {
+    return NextResponse.json({ error: "Provide storefront, buyer and order details." }, { status: 400 });
+  }
+  const slug = body.slug.trim().toLowerCase();
+  const name = body.name.trim();
+  const contact = body.contact.trim();
+  if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug) || slug.length > 48 ||
+      name.length < 2 || name.length > 100 ||
+      contact.length < 5 || contact.length > 160 || /[\\r\\n]/.test(contact)) {
+    return NextResponse.json({ error: "Check the storefront, buyer name and contact details." }, { status: 400 });
+  }
+  if (body.items.length < 1 || body.items.length > 20 ||
+      !body.items.every((item) => item && typeof item === "object" &&
+        typeof (item as Record<string, unknown>).itemId === "string" &&
+        /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test((item as Record<string, string>).itemId) &&
+        Number.isInteger((item as Record<string, unknown>).quantity) &&
+        Number((item as Record<string, unknown>).quantity) >= 1 &&
+        Number((item as Record<string, unknown>).quantity) <= 99)) {
+    return NextResponse.json({ error: "Select valid catalog items and quantities." }, { status: 400 });
+  }
+  const ids = body.items.map((item) => (item as Record<string, unknown>).itemId);
+  if (new Set(ids).size !== ids.length) return NextResponse.json({ error: "Remove duplicate item entries." }, { status: 400 });
+
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("one2_create_storefront_order", {
+    p_slug: slug,
+    p_buyer_name: name,
+    p_buyer_contact: contact,
+    p_items: body.items,
+  });
+  if (error || !data?.[0]) {
+    return NextResponse.json({ error: "Could not place this order. The seller's catalogue may have changed." }, { status: 400 });
+  }
+  const order = data[0] as { order_id: string; subtotal_paise: number; currency_code: string };
+  return NextResponse.json({
+    success: true,
+    order: { id: order.order_id, subtotalPaise: Number(order.subtotal_paise), currencyCode: order.currency_code, paymentStatus: "unpaid" },
+    message: "Order request received. Payment has not been collected.",
+  }, { status: 201, headers: { "Cache-Control": "no-store" } });
+}
