@@ -8,14 +8,6 @@ import { canTransitionDeliveryStatus, isDeliveryStatus } from "@/lib/orders/deli
 export const runtime = "nodejs";
 type RouteContext = { params: Promise<{ id: string }> };
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-const transitions: Record<string, readonly string[]> = {
-  assigned: ["picked_up", "cancelled"],
-  picked_up: ["in_transit", "failed", "cancelled"],
-  in_transit: ["delivered", "failed"],
-  delivered: [],
-  failed: ["in_transit", "cancelled"],
-  cancelled: [],
-};
 
 export async function PUT(request: Request, context: RouteContext) {
   const supabase = await createClient();
