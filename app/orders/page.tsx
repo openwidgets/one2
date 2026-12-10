@@ -31,7 +31,7 @@ export default function OrdersPage() {
     else { setOrders([]); setLoading(true); }
     setError("");
     try {
-      const response = await fetch(apiUrl("/api/orders/inbox"), { cache: "no-store" });
+      const response = await fetch(apiUrl(`/api/orders/inbox?organizationId=${encodeURIComponent(organizationId)}`), { cache: "no-store" });
       const payload = await response.json();
       if (!response.ok) throw new Error(payload.error || "Could not load orders.");
       if (requestId !== loadRequestId.current) return;
