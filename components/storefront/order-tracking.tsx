@@ -23,6 +23,7 @@ const safeCarrierUrl = (value: string) => {
 
 export function BuyerOrderTracking({ orderId }: { orderId: string }) {
   const tokenRef = useRef<string | null>(null);
+  const previousOrderIdRef = useRef(orderId);
   const [data, setData] = useState<TrackingData | null>(null);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(true);
@@ -30,7 +31,14 @@ export function BuyerOrderTracking({ orderId }: { orderId: string }) {
   const [refreshKey, setRefreshKey] = useState(0);
 
   useEffect(() => {
-    if (refreshKey > 0) setRefreshing(true);
+    const orderChanged = previousOrderIdRef.current !== orderId;
+    if (orderChanged) {
+      previousOrderIdRef.current = orderId;
+      tokenRef.current = null;
+      setData(null);
+      setLoading(true);
+      setRefreshing(false);
+    } else if (refreshKey > 0) setRefreshing(true);
     else setLoading(true);
     setError("");
     if (tokenRef.current === null) {
