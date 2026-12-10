@@ -44,3 +44,10 @@ test("order detail reads delivery assignment within the verified organization", 
   assert.match(detailRoute, /storefront_delivery_events/);
   assert.match(detailRoute, /\.eq\("organization_id", resolved\.context\.organizationId\)/);
 });
+
+test("seller order detail ignores superseded load responses", () => {
+  assert.match(page, /const loadRequestId = useRef\(0\)/);
+  assert.match(page, /const requestId = \+\+loadRequestId\.current/);
+  assert.match(page, /requestId !== loadRequestId\.current/);
+  assert.match(page, /requestId === loadRequestId\.current/);
+});
