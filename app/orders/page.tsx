@@ -16,23 +16,23 @@ export default function OrdersPage() {
   const [orders, setOrders] = useState<Order[]>([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
-  const hasLoaded = useRef(false);
+  const loadedOrganizationId = useRef<string | null>(null);
   const [busyId, setBusyId] = useState("");
   const [error, setError] = useState("");
   const [filter, setFilter] = useState("all");
   const canManage = ["owner", "admin", "manager"].includes(role);
 
   const load = useCallback(async () => {
-    if (!organizationId) { setOrders([]); setLoading(false); hasLoaded.current = true; return; }
-    if (hasLoaded.current) setRefreshing(true);
-    else setLoading(true);
+    if (!organizationId) { setOrders([]); setLoading(false); setRefreshing(false); loadedOrganizationId.current = null; return; }
+    if (loadedOrganizationId.current === organizationId) setRefreshing(true);
+    else { setOrders([]); setLoading(true); }
     setError("");
     try {
       const response = await fetch(apiUrl("/api/orders/inbox"), { cache: "no-store" });
       const payload = await response.json();
       if (!response.ok) throw new Error(payload.error || "Could not load orders.");
       setOrders(Array.isArray(payload.orders) ? payload.orders : []);
-      hasLoaded.current = true;
+      loadedOrganizationId.current = organizationId;
     } catch (cause) { setError(cause instanceof Error ? cause.message : "Could not load orders."); }
     finally { setLoading(false); setRefreshing(false); }
   }, [organizationId, apiUrl]);
