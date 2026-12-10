@@ -2,14 +2,13 @@
 
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import Link from "next/link";
-import { useParams, useRouter } from "next/navigation";
+import { useParams } from "next/navigation";
 import { useWorkspace } from "@/components/workspace/workspace-context";
 
 type Item = { id: string; name: string; description: string; item_type: "product" | "service"; price_paise: number; is_active: boolean };
 
 export default function EditCatalogItemPage() {
   const params = useParams<{ id: string }>();
-  const router = useRouter();
   const { organizationId, loading: workspaceLoading, apiUrl } = useWorkspace();
   const [item, setItem] = useState<Item | null>(null);
   const [name, setName] = useState("");

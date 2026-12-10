@@ -12,34 +12,36 @@ export async function enforceRateLimit(options: RateLimitOptions): Promise<NextR
   if (!key || !Number.isInteger(limit) || limit < 1 || !Number.isInteger(windowSeconds) || windowSeconds < 1) {
     return NextResponse.json({ error: "Rate limiter configuration is invalid." }, { status: 500 });
   }
-  let count: number;
-  let ttl: number;
   if (redisConfigured) {
     try {
       redis ??= Redis.fromEnv();
-      const result = await redis.eval<[number, number]>(
-        "local count = redis.call('INCR', KEYS[1]); if count == 1 then redis.call('EXPIRE', KEYS[1], ARGV[1]); end; return { count, redis.call('TTL', KEYS[1]) }",
-        [`one2:rate:${key}`], [windowSeconds],
-      );
-      count = Number(result[0]);
-      ttl = Number(result[1]);
+      const redisKey = `one2:rate:${key}`;
+      const count = await redis.incr(redisKey);
+      if (count === 1) await redis.expire(redisKey, windowSeconds);
+      const remaining = await redis.ttl(redisKey);
+      if (count > limit) {
+        return NextResponse.json({ error: "Too many requests. Please wait before trying again." }, {
+          status: 429, headers: { "Retry-After": String(Math.max(1, Number(remaining))), "Cache-Control": "no-store" },
+        });
+      }
+      return null;
     } catch { return NextResponse.json({ error: "Request protection is temporarily unavailable. Please retry." }, { status: 503 }); }
+  }
+
+  if (process.env.NODE_ENV === "production") return NextResponse.json({ error: "Request protection is not configured." }, { status: 503 });
+  const now = Date.now();
+  const current = localWindows.get(key);
+  let count: number;
+  let ttl: number;
+  if (!current || current.resetAt <= now) {
+    localWindows.set(key, { count: 1, resetAt: now + windowSeconds * 1000 });
+    count = 1; ttl = windowSeconds;
   } else {
-    if (process.env.NODE_ENV === "production") return NextResponse.json({ error: "Request protection is not configured." }, { status: 503 });
-    const now = Date.now();
-    const current = localWindows.get(key);
-    if (!current || current.resetAt <= now) {
-      localWindows.set(key, { count: 1, resetAt: now + windowSeconds * 1000 });
-      count = 1; ttl = windowSeconds;
-    } else {
-      current.count += 1; count = current.count;
-      ttl = Math.max(1, Math.ceil((current.resetAt - now) / 1000));
-    }
+    current.count += 1; count = current.count;
+    ttl = Math.max(1, Math.ceil((current.resetAt - now) / 1000));
   }
-  if (count > limit) {
-    return NextResponse.json({ error: "Too many requests. Please wait before trying again." }, {
-      status: 429, headers: { "Retry-After": String(Math.max(1, ttl)), "Cache-Control": "no-store" },
-    });
-  }
+  if (count > limit) return NextResponse.json({ error: "Too many requests. Please wait before trying again." }, {
+    status: 429, headers: { "Retry-After": String(ttl), "Cache-Control": "no-store" },
+  });
   return null;
 }
