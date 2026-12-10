@@ -10,6 +10,14 @@ type Event = { id: string; event_type: string; previous_status: string | null; n
 type Delivery = { id: string; carrier_name: string; tracking_reference: string; tracking_url: string; delivery_status: string; created_at: string; updated_at: string };
 type Order = { id: string; storefront_slug: string; buyer_name: string; buyer_contact: string; currency_code: string; subtotal_paise: number; order_status: string; payment_status: string; created_at: string; updated_at: string; storefront_order_items: Item[] };
 const money = (paise: number) => (paise / 100).toLocaleString("en-IN", { style: "currency", currency: "INR" });
+const safeCarrierUrl = (value: string) => {
+  try {
+    const url = new URL(value);
+    return url.protocol === "https:" && Boolean(url.hostname) && !url.username && !url.password ? url.toString() : null;
+  } catch {
+    return null;
+  }
+};
 
 export default function OrderDetailPage() {
   const params = useParams<{ id: string }>();
@@ -65,6 +73,8 @@ export default function OrderDetailPage() {
     finally { setSavingDelivery(false); }
   }
 
+  const carrierUrl = delivery ? safeCarrierUrl(delivery.tracking_url) : null;
+
   if (workspaceLoading || loading) return <main className="mx-auto max-w-3xl px-6 py-12 text-sm text-zinc-500">Loading order details…</main>;
   if (!order) return <main className="mx-auto max-w-3xl px-6 py-12"><p role="alert" className="text-sm text-red-700">{error || "Order not found."}</p><Link href="/orders" className="mt-4 inline-block underline">Back to orders</Link></main>;
 
@@ -82,7 +92,7 @@ export default function OrderDetailPage() {
         <label className="grid gap-1 text-sm">Delivery status<select value={deliveryStatus} onChange={(e) => setDeliveryStatus(e.target.value)} className="rounded-lg border border-zinc-300 bg-transparent px-3 py-2 dark:border-zinc-700">{(delivery ? ["assigned","picked_up","in_transit","delivered","failed","cancelled"] : ["assigned"]).map((status) => <option key={status} value={status}>{status.replaceAll("_", " ")}</option>)}</select></label>
         <div className="flex flex-wrap items-center gap-3"><button disabled={savingDelivery} className="rounded-lg bg-zinc-900 px-4 py-2 text-sm font-medium text-white disabled:opacity-50 dark:bg-white dark:text-zinc-900">{savingDelivery ? "Saving…" : delivery ? "Update delivery" : "Record courier handoff"}</button>{deliveryMessage && <p role="status" className="text-xs text-zinc-500">{deliveryMessage}</p>}</div>
       </form>
-      {delivery?.tracking_url && <a href={delivery.tracking_url} target="_blank" rel="noreferrer" className="mt-3 inline-block text-sm underline">Open carrier tracking page</a>}
+      {carrierUrl && <a href={carrierUrl} target="_blank" rel="noopener noreferrer" className="mt-3 inline-block text-sm underline">Open carrier tracking page</a>}
     </section>
     <section className="mt-6 rounded-2xl border border-zinc-200 p-5 dark:border-zinc-800"><h2 className="font-semibold">Order history</h2>{events.length === 0 ? <p className="mt-3 text-sm text-zinc-500">No recorded events yet. Apply migration 0064 to enable the immutable history log.</p> : <ol className="mt-4 grid gap-4">{events.map((event) => <li key={event.id} className="border-l-2 border-zinc-200 pl-4 dark:border-zinc-700"><p className="text-sm font-medium">{event.event_type === "order_received" ? "Order received" : `Status changed: ${event.previous_status} → ${event.new_status}`}</p><p className="mt-1 text-xs text-zinc-500">{new Date(event.created_at).toLocaleString("en-IN")}</p></li>)}</ol>}</section>
     <p className="mt-6 text-xs text-zinc-500">Payment status is independently verified. This order summary is not a tax invoice or proof of payment.</p>
