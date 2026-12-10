@@ -28,6 +28,9 @@ test("buyer view separates order, payment and delivery states without exposing b
   assert.doesNotMatch(migration, /'buyerContact'|'organizationId'/);
   assert.match(page, /Payment:/);
   assert.match(page, /Delivery/);
+  assert.match(page, /useRef<string \| null>\(null\)/);
+  assert.match(page, /window\.history\.replaceState/);
+  assert.match(page, /!url\.username && !url\.password/);
 });
 
 test("order confirmation gives the buyer a private tracking link", () => {
