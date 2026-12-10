@@ -27,7 +27,9 @@ test("seller order workflow prevents invalid transitions and does not update pay
 
 test("seller order refresh keeps the current list visible while loading", () => {
   assert.match(page, /const \[refreshing, setRefreshing\] = useState\(false\)/);
-  assert.match(page, /const hasLoaded = useRef\(false\)/);
+  assert.match(page, /const loadedOrganizationId = useRef<string \| null>\(null\)/);
+  assert.match(page, /loadedOrganizationId\.current === organizationId/);
+  assert.match(page, /setOrders\(\[\]\); setLoading\(true\)/);
   assert.match(page, /if \(hasLoaded\.current\) setRefreshing\(true\)/);
   assert.match(page, /disabled=\{refreshing\}/);
   assert.match(page, /Refreshing…/);
