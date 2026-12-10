@@ -51,3 +51,11 @@ test("seller order detail ignores superseded load responses", () => {
   assert.match(page, /requestId !== loadRequestId\.current/);
   assert.match(page, /requestId === loadRequestId\.current/);
 });
+
+test("delivery saves ignore responses from a previous workspace", () => {
+  assert.match(page, /const saveRequestId = useRef\(0\)/);
+  assert.match(page, /const requestId = \+\+saveRequestId\.current/);
+  assert.match(page, /const requestOrganizationId = organizationId/);
+  assert.match(page, /requestOrganizationId !== organizationId/);
+  assert.match(page, /saveRequestId\.current \+= 1/);
+});
