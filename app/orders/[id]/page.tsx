@@ -10,6 +10,14 @@ type Event = { id: string; event_type: string; previous_status: string | null; n
 type Delivery = { id: string; carrier_name: string; tracking_reference: string; tracking_url: string; delivery_status: string; created_at: string; updated_at: string };
 type Order = { id: string; storefront_slug: string; buyer_name: string; buyer_contact: string; currency_code: string; subtotal_paise: number; order_status: string; payment_status: string; created_at: string; updated_at: string; storefront_order_items: Item[] };
 const money = (paise: number) => (paise / 100).toLocaleString("en-IN", { style: "currency", currency: "INR" });
+const deliveryTransitions: Record<string, string[]> = {
+  assigned: ["picked_up", "cancelled"],
+  picked_up: ["in_transit", "failed", "cancelled"],
+  in_transit: ["delivered", "failed"],
+  delivered: [],
+  failed: ["in_transit", "cancelled"],
+  cancelled: [],
+};
 const safeCarrierUrl = (value: string) => {
   try {
     const url = new URL(value);
@@ -89,7 +97,7 @@ export default function OrderDetailPage() {
         <label className="grid gap-1 text-sm">Carrier / courier name<input required minLength={2} maxLength={100} value={carrierName} onChange={(e) => setCarrierName(e.target.value)} className="rounded-lg border border-zinc-300 bg-transparent px-3 py-2 dark:border-zinc-700" placeholder="Courier or delivery partner" /></label>
         <label className="grid gap-1 text-sm">Tracking reference<input maxLength={160} value={trackingReference} onChange={(e) => setTrackingReference(e.target.value)} className="rounded-lg border border-zinc-300 bg-transparent px-3 py-2 dark:border-zinc-700" placeholder="AWB / tracking ID" /></label>
         <label className="grid gap-1 text-sm">Tracking link (HTTPS)<input type="url" value={trackingUrl} onChange={(e) => setTrackingUrl(e.target.value)} className="rounded-lg border border-zinc-300 bg-transparent px-3 py-2 dark:border-zinc-700" placeholder="https://carrier.example/track/..." /></label>
-        <label className="grid gap-1 text-sm">Delivery status<select value={deliveryStatus} onChange={(e) => setDeliveryStatus(e.target.value)} className="rounded-lg border border-zinc-300 bg-transparent px-3 py-2 dark:border-zinc-700">{(delivery ? ["assigned","picked_up","in_transit","delivered","failed","cancelled"] : ["assigned"]).map((status) => <option key={status} value={status}>{status.replaceAll("_", " ")}</option>)}</select></label>
+        <label className="grid gap-1 text-sm">Delivery status<select value={deliveryStatus} onChange={(e) => setDeliveryStatus(e.target.value)} className="rounded-lg border border-zinc-300 bg-transparent px-3 py-2 dark:border-zinc-700">{(delivery ? [delivery.delivery_status, ...(deliveryTransitions[delivery.delivery_status] || [])] : ["assigned"]).map((status) => <option key={status} value={status}>{status.replaceAll("_", " ")}</option>)}</select></label>
         <div className="flex flex-wrap items-center gap-3"><button disabled={savingDelivery} className="rounded-lg bg-zinc-900 px-4 py-2 text-sm font-medium text-white disabled:opacity-50 dark:bg-white dark:text-zinc-900">{savingDelivery ? "Saving…" : delivery ? "Update delivery" : "Record courier handoff"}</button>{deliveryMessage && <p role="status" className="text-xs text-zinc-500">{deliveryMessage}</p>}</div>
       </form>
       {carrierUrl && <a href={carrierUrl} target="_blank" rel="noopener noreferrer" className="mt-3 inline-block text-sm underline">Open carrier tracking page</a>}
