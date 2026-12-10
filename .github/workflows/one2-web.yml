@@ -1,0 +1,43 @@
+name: one2 web and backend checks
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: one2-web-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+      - name: Run unit and regression tests
+        run: npm test
+      - name: Check migration filenames and DDL markers
+        run: npm run check:migrations
+      - name: Check tenant RLS and organization policy coverage
+        run: npm run check:tenant-security
+      - name: Test migration preflight
+        run: npm run test:migrations
+      - name: Lint
+        run: npm run lint
+      - name: Typecheck
+        run: npm run typecheck
+      - name: Production build
+        run: npm run build
