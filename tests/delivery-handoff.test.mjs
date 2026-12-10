@@ -69,3 +69,8 @@ test("seller order detail reads are scoped to the selected workspace", () => {
   assert.match(page, /organizationId=\$\{encodeURIComponent\(organizationId\)\}/);
   assert.match(detailRoute, /searchParams\.get\("organizationId"\)/);
 });
+
+test("seller detail page uses the shared delivery transition helper", () => {
+  assert.match(page, /getAvailableDeliveryStatuses\(delivery\.delivery_status\)/);
+  assert.doesNotMatch(page, /const deliveryTransitions:/);
+});
