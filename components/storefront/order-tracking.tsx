@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 type TrackingData = {
   order: { id: string; storefrontSlug: string; sellerName: string; currencyCode: string; subtotalPaise: number; orderStatus: string; paymentStatus: string; createdAt: string };
@@ -15,19 +15,26 @@ const pretty = (value: string) => value.replaceAll("_", " ");
 const safeCarrierUrl = (value: string) => {
   try {
     const url = new URL(value);
-    return url.protocol === "https:" ? url.toString() : null;
+    return url.protocol === "https:" && Boolean(url.hostname) && !url.username && !url.password ? url.toString() : null;
   } catch {
     return null;
   }
 };
 
 export function BuyerOrderTracking({ orderId }: { orderId: string }) {
+  const tokenRef = useRef<string | null>(null);
   const [data, setData] = useState<TrackingData | null>(null);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    const token = window.location.hash.slice(1);
+    if (tokenRef.current === null) {
+      tokenRef.current = window.location.hash.slice(1);
+      if (tokenRef.current) {
+        window.history.replaceState(window.history.state, "", window.location.pathname + window.location.search);
+      }
+    }
+    const token = tokenRef.current;
     if (!token) { setError("The private tracking token is missing. Open the original link from your order confirmation."); setLoading(false); return; }
     let cancelled = false;
     fetch("/api/orders/track", {
