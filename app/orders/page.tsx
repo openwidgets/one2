@@ -18,6 +18,7 @@ export default function OrdersPage() {
   const [refreshing, setRefreshing] = useState(false);
   const loadedOrganizationId = useRef<string | null>(null);
   const loadRequestId = useRef(0);
+  const statusRequestId = useRef(0);
   const [busyId, setBusyId] = useState("");
   const [error, setError] = useState("");
   const [filter, setFilter] = useState("all");
@@ -44,20 +45,31 @@ export default function OrdersPage() {
   }, [organizationId, apiUrl]);
 
   useEffect(() => { void load(); }, [load]);
+  useEffect(() => {
+    statusRequestId.current += 1;
+    setBusyId("");
+  }, [organizationId]);
 
   async function changeStatus(order: Order, status: Order["order_status"]) {
+    const requestId = ++statusRequestId.current;
+    const requestOrganizationId = organizationId;
     setBusyId(order.id); setError("");
     try {
       const response = await fetch("/api/orders/inbox", {
         method: "PATCH", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ organizationId, id: order.id, status }),
+        body: JSON.stringify({ organizationId: requestOrganizationId, id: order.id, status }),
       });
       const payload = await response.json();
+      if (requestId !== statusRequestId.current || requestOrganizationId !== organizationId) return;
       if (response.status === 409) await load();
       if (!response.ok) throw new Error(payload.error || "Could not update order.");
+      if (requestId !== statusRequestId.current || requestOrganizationId !== organizationId) return;
       setOrders((current) => current.map((entry) => entry.id === order.id ? { ...entry, order_status: payload.order.order_status, updated_at: payload.order.updated_at } : entry));
-    } catch (cause) { setError(cause instanceof Error ? cause.message : "Could not update order."); }
-    finally { setBusyId(""); }
+    } catch (cause) {
+      if (requestId === statusRequestId.current && requestOrganizationId === organizationId) setError(cause instanceof Error ? cause.message : "Could not update order.");
+    } finally {
+      if (requestId === statusRequestId.current) setBusyId("");
+    }
   }
 
   const visible = useMemo(() => filter === "all" ? orders : orders.filter((order) => order.order_status === filter), [orders, filter]);
