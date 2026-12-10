@@ -40,3 +40,11 @@ test("seller order list ignores responses from superseded workspace loads", () =
   assert.match(page, /requestId !== loadRequestId\.current/);
   assert.match(page, /requestId === loadRequestId\.current/);
 });
+
+test("seller status updates ignore responses from a previous workspace", () => {
+  assert.match(page, /const statusRequestId = useRef\(0\)/);
+  assert.match(page, /const requestId = \+\+statusRequestId\.current/);
+  assert.match(page, /const requestOrganizationId = organizationId/);
+  assert.match(page, /requestOrganizationId !== organizationId/);
+  assert.match(page, /statusRequestId\.current \+= 1/);
+});
