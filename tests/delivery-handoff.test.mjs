@@ -64,3 +64,8 @@ test("delivery handoff fields remain locked while a save is in progress", () => 
   assert.equal((page.match(/disabled=\{savingDelivery\}/g) || []).length, 5);
   assert.match(page, /savingDelivery \? "Saving…"/);
 });
+
+test("seller order detail reads are scoped to the selected workspace", () => {
+  assert.match(page, /organizationId=\$\{encodeURIComponent\(organizationId\)\}/);
+  assert.match(detailRoute, /searchParams\.get\("organizationId"\)/);
+});
