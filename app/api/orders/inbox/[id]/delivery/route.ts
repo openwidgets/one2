@@ -38,8 +38,14 @@ export async function PUT(request: Request, context: RouteContext) {
       trackingUrl.length > 1000 || !["assigned", "picked_up", "in_transit", "delivered", "failed", "cancelled"].includes(status)) {
     return NextResponse.json({ error: "Check carrier name, tracking details and delivery status." }, { status: 400 });
   }
-  if (trackingUrl && (!/^https:\/\//i.test(trackingUrl) || /[\r\n]/.test(trackingUrl))) {
-    return NextResponse.json({ error: "Tracking link must be a valid HTTPS URL." }, { status: 400 });
+  if (trackingUrl) {
+    let parsedUrl: URL;
+    try { parsedUrl = new URL(trackingUrl); }
+    catch { return NextResponse.json({ error: "Tracking link must be a valid HTTPS URL." }, { status: 400 }); }
+    if (parsedUrl.protocol !== "https:" || !parsedUrl.hostname || parsedUrl.username || parsedUrl.password ||
+        /[\r\n]/.test(trackingUrl)) {
+      return NextResponse.json({ error: "Tracking link must be a valid HTTPS URL without embedded credentials." }, { status: 400 });
+    }
   }
 
   const resolved = await resolveOrganizationContext(supabase, user.id, typeof body.organizationId === "string" ? body.organizationId : null);
