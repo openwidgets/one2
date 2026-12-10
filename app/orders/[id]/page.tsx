@@ -11,14 +11,6 @@ type Event = { id: string; event_type: string; previous_status: string | null; n
 type Delivery = { id: string; carrier_name: string; tracking_reference: string; tracking_url: string; delivery_status: string; created_at: string; updated_at: string };
 type Order = { id: string; storefront_slug: string; buyer_name: string; buyer_contact: string; currency_code: string; subtotal_paise: number; order_status: string; payment_status: string; created_at: string; updated_at: string; storefront_order_items: Item[] };
 const money = (paise: number) => (paise / 100).toLocaleString("en-IN", { style: "currency", currency: "INR" });
-const deliveryTransitions: Record<string, string[]> = {
-  assigned: ["picked_up", "cancelled"],
-  picked_up: ["in_transit", "failed", "cancelled"],
-  in_transit: ["delivered", "failed"],
-  delivered: [],
-  failed: ["in_transit", "cancelled"],
-  cancelled: [],
-};
 const safeCarrierUrl = (value: string) => {
   try {
     const url = new URL(value);
