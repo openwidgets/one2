@@ -6,7 +6,8 @@ import { useParams } from "next/navigation";
 import { useWorkspace } from "@/components/workspace/workspace-context";
 
 type Item = { id: string; item_name: string; item_type: string; unit_price_paise: number; quantity: number; line_total_paise: number };
-type Event = { id: string; event_type: string; previous_status: string | null; new_status: string; created_at: string; actor_user_id: string | null };\ntype Delivery = { id: string; carrier_name: string; tracking_reference: string; tracking_url: string; delivery_status: string; created_at: string; updated_at: string };
+type Event = { id: string; event_type: string; previous_status: string | null; new_status: string; created_at: string; actor_user_id: string | null };
+type Delivery = { id: string; carrier_name: string; tracking_reference: string; tracking_url: string; delivery_status: string; created_at: string; updated_at: string };
 type Order = { id: string; storefront_slug: string; buyer_name: string; buyer_contact: string; currency_code: string; subtotal_paise: number; order_status: string; payment_status: string; created_at: string; updated_at: string; storefront_order_items: Item[] };
 const money = (paise: number) => (paise / 100).toLocaleString("en-IN", { style: "currency", currency: "INR" });
 
