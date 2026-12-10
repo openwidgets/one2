@@ -43,6 +43,7 @@ export default function OrderDetailPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const loadRequestId = useRef(0);
+  const saveRequestId = useRef(0);
 
   const load = useCallback(async () => {
     const requestId = ++loadRequestId.current;
@@ -68,25 +69,36 @@ export default function OrderDetailPage() {
   }, [organizationId, apiUrl, params.id]);
 
   useEffect(() => { void load(); }, [load]);
+  useEffect(() => {
+    saveRequestId.current += 1;
+    setSavingDelivery(false);
+  }, [organizationId]);
 
   async function saveDelivery(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    const requestId = ++saveRequestId.current;
+    const requestOrganizationId = organizationId;
     setSavingDelivery(true);
     setDeliveryMessage("");
     try {
       const response = await fetch(apiUrl(`/api/orders/inbox/${encodeURIComponent(params.id)}/delivery`), {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ carrierName, trackingReference, trackingUrl, status: deliveryStatus }),
+        body: JSON.stringify({ organizationId: requestOrganizationId, carrierName, trackingReference, trackingUrl, status: deliveryStatus }),
       });
       const payload = await response.json();
+      if (requestId !== saveRequestId.current || requestOrganizationId !== organizationId) return;
       if (response.status === 409) await load();
       if (!response.ok) throw new Error(payload.error || "Could not save delivery details.");
+      if (requestId !== saveRequestId.current || requestOrganizationId !== organizationId) return;
       setDelivery(payload.delivery);
       setDeliveryMessage("Delivery details saved.");
       await load();
-    } catch (cause) { setDeliveryMessage(cause instanceof Error ? cause.message : "Could not save delivery details."); }
-    finally { setSavingDelivery(false); }
+    } catch (cause) {
+      if (requestId === saveRequestId.current && requestOrganizationId === organizationId) setDeliveryMessage(cause instanceof Error ? cause.message : "Could not save delivery details.");
+    } finally {
+      if (requestId === saveRequestId.current) setSavingDelivery(false);
+    }
   }
 
   const carrierUrl = delivery ? safeCarrierUrl(delivery.tracking_url) : null;
