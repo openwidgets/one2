@@ -8,7 +8,7 @@ const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 export async function POST(request: Request) {
   const ip = request.headers.get("x-real-ip") || "unknown";
-  const limited = await enforceRateLimit({ key: \`buyer-track:\${ip}\`, limit: 30, windowSeconds: 600 });
+  const limited = await enforceRateLimit({ key: `buyer-track:${ip}`, limit: 30, windowSeconds: 600 });
   if (limited) return limited;
   const parsed = await readJsonBody<Record<string, unknown>>(request, 2000);
   if (!parsed.ok) return NextResponse.json({ error: parsed.error }, { status: parsed.status });
