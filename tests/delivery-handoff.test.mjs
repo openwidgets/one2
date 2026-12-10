@@ -6,6 +6,7 @@ const migration = readFileSync(new URL("../supabase/migrations/0065_one2_deliver
 const route = readFileSync(new URL("../app/api/orders/inbox/[id]/delivery/route.ts", import.meta.url), "utf8");
 const detailRoute = readFileSync(new URL("../app/api/orders/inbox/[id]/route.ts", import.meta.url), "utf8");
 const page = readFileSync(new URL("../app/orders/[id]/page.tsx", import.meta.url), "utf8");
+const sharedStatuses = readFileSync(new URL("../lib/orders/delivery-status.ts", import.meta.url), "utf8");
 
 test("delivery data is tenant-scoped and manager-written", () => {
   assert.match(migration, /force row level security/i);
@@ -23,7 +24,15 @@ test("delivery event log is trigger-written and append-only to clients", () => {
 });
 
 test("delivery status is separate from payment and validates transitions", () => {
-  assert.match(route, /const transitions/);
+  assert.match(route, /canTransitionDeliveryStatus/);
+  assert.match(route, /isDeliveryStatus/);
+  assert.match(page, /getAvailableDeliveryStatuses/);
+  assert.match(sharedStatuses, /assigned: \["picked_up", "cancelled"\]/);
+  assert.match(sharedStatuses, /picked_up: \["in_transit", "failed", "cancelled"\]/);
+  assert.match(sharedStatuses, /in_transit: \["delivered", "failed"\]/);
+  assert.match(sharedStatuses, /failed: \["in_transit", "cancelled"\]/);
+  assert.match(sharedStatuses, /delivered: \[\]/);
+  assert.match(sharedStatuses, /cancelled: \[\]/);
   assert.match(route, /Delivery cannot be assigned to a rejected or cancelled order/);
   assert.doesNotMatch(route, /payment_status\s*:/);
   assert.match(page, /Payment:/);
