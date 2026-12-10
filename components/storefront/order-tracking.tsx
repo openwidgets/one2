@@ -1,0 +1,70 @@
+"use client";
+
+import { useEffect, useState } from "react";
+
+type TrackingData = {
+  order: { id: string; storefrontSlug: string; sellerName: string; currencyCode: string; subtotalPaise: number; orderStatus: string; paymentStatus: string; createdAt: string };
+  items: { name: string; type: string; unitPricePaise: number; quantity: number; lineTotalPaise: number }[];
+  orderEvents: { eventType: string; previousStatus: string | null; newStatus: string; createdAt: string }[];
+  delivery: null | { carrierName: string; trackingReference: string; trackingUrl: string; status: string; updatedAt: string };
+  deliveryEvents: { eventType: string; previousStatus: string | null; newStatus: string; carrierName: string; trackingReference: string; createdAt: string }[];
+};
+
+const money = (paise: number) => (paise / 100).toLocaleString("en-IN", { style: "currency", currency: "INR" });
+const pretty = (value: string) => value.replaceAll("_", " ");
+
+export function BuyerOrderTracking({ orderId }: { orderId: string }) {
+  const [data, setData] = useState<TrackingData | null>(null);
+  const [error, setError] = useState("");
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const token = window.location.hash.slice(1);
+    if (!token) { setError("The private tracking token is missing. Open the original link from your order confirmation."); setLoading(false); return; }
+    let cancelled = false;
+    fetch("/api/orders/track", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ orderId, trackingToken: token }), cache: "no-store",
+    }).then(async (response) => {
+      const payload = await response.json();
+      if (!response.ok) throw new Error(payload.error || "Could not load tracking.");
+      if (!cancelled) setData(payload);
+    }).catch((cause) => {
+      if (!cancelled) setError(cause instanceof Error ? cause.message : "Could not load tracking.");
+    }).finally(() => { if (!cancelled) setLoading(false); });
+    return () => { cancelled = true; };
+  }, [orderId]);
+
+  if (loading) return <p className="text-sm text-zinc-500">Loading your order status…</p>;
+  if (error || !data) return <p role="alert" className="rounded-xl border border-zinc-200 p-4 text-sm text-zinc-600 dark:border-zinc-800">{error || "Order tracking is unavailable."}</p>;
+  const { order, items, orderEvents, delivery, deliveryEvents } = data;
+  return <div className="grid gap-6">
+    <section className="rounded-2xl border border-zinc-200 p-5 dark:border-zinc-800">
+      <p className="text-xs text-zinc-500">Order reference</p><h1 className="mt-1 font-mono text-xl">{order.id}</h1>
+      <p className="mt-3 text-sm text-zinc-500">Seller: {order.sellerName}</p>
+      <div className="mt-4 grid gap-2 sm:grid-cols-2">
+        <p className="rounded-lg bg-zinc-100 p-3 text-sm capitalize dark:bg-zinc-800">Order: <strong>{pretty(order.orderStatus)}</strong></p>
+        <p className="rounded-lg bg-zinc-100 p-3 text-sm capitalize dark:bg-zinc-800">Payment: <strong>{pretty(order.paymentStatus)}</strong></p>
+      </div>
+      <p className="mt-3 text-xs text-zinc-500">Payment is shown separately from order and delivery status. This page does not collect payment.</p>
+    </section>
+    <section className="rounded-2xl border border-zinc-200 p-5 dark:border-zinc-800">
+      <h2 className="font-semibold">Items</h2>
+      <div className="mt-3 grid gap-3">{items.map((item, index) => <div key={index} className="flex justify-between gap-3 text-sm"><span>{item.name} × {item.quantity}</span><strong>{money(item.lineTotalPaise)}</strong></div>)}</div>
+      <div className="mt-4 flex justify-between border-t border-zinc-200 pt-3 font-semibold dark:border-zinc-700"><span>Subtotal</span><span>{money(order.subtotalPaise)}</span></div>
+    </section>
+    <section className="rounded-2xl border border-zinc-200 p-5 dark:border-zinc-800">
+      <h2 className="font-semibold">Delivery</h2>
+      {!delivery ? <p className="mt-2 text-sm text-zinc-500">The seller has not added courier tracking yet.</p> : <>
+        <p className="mt-2 text-sm">{delivery.carrierName} · <strong className="capitalize">{pretty(delivery.status)}</strong></p>
+        {delivery.trackingReference && <p className="mt-1 text-sm text-zinc-500">Tracking reference: {delivery.trackingReference}</p>}
+        {delivery.trackingUrl && <a href={delivery.trackingUrl} target="_blank" rel="noreferrer" className="mt-2 inline-block text-sm underline">Open carrier tracking</a>}
+      </>}
+      {deliveryEvents.length > 0 && <ol className="mt-4 grid gap-3 border-l-2 border-zinc-200 pl-4 dark:border-zinc-700">{deliveryEvents.map((event, index) => <li key={index}><p className="text-sm font-medium capitalize">{pretty(event.newStatus)}</p><p className="text-xs text-zinc-500">{new Date(event.createdAt).toLocaleString("en-IN")}</p></li>)}</ol>}
+    </section>
+    <section className="rounded-2xl border border-zinc-200 p-5 dark:border-zinc-800">
+      <h2 className="font-semibold">Order updates</h2>
+      <ol className="mt-3 grid gap-3">{orderEvents.map((event, index) => <li key={index} className="border-l-2 border-zinc-200 pl-4 dark:border-zinc-700"><p className="text-sm font-medium capitalize">{event.eventType === "order_received" ? "Order received" : pretty(event.newStatus)}</p><p className="text-xs text-zinc-500">{new Date(event.createdAt).toLocaleString("en-IN")}</p></li>)}</ol>
+    </section>
+  </div>;
+}

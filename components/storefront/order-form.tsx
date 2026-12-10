@@ -4,7 +4,7 @@ import { useMemo, useState, type FormEvent } from "react";
 
 type CatalogItem = { id: string; name: string; description: string; item_type: "product" | "service"; price_paise: number };
 type Props = { slug: string; items: CatalogItem[] };
-type Receipt = { id: string; subtotalPaise: number; currencyCode: string; paymentStatus: string };
+type Receipt = { id: string; subtotalPaise: number; currencyCode: string; paymentStatus: string; trackingToken: string };
 
 const money = (paise: number) => (paise / 100).toLocaleString("en-IN", { style: "currency", currency: "INR" });
 
@@ -41,6 +41,8 @@ export function StorefrontOrderForm({ slug, items }: Props) {
     <p className="mt-2 text-sm text-zinc-500">Reference: <span className="font-mono">{receipt.id}</span></p>
     <p className="mt-2 text-lg font-semibold">{money(receipt.subtotalPaise)}</p>
     <p className="mt-2 text-sm text-zinc-500">Payment status: unpaid. No money has been collected. The seller will contact you to confirm availability and payment.</p>
+    <a href={`/track-order/${encodeURIComponent(receipt.id)}#${receipt.trackingToken}`} className="mt-4 inline-flex rounded-lg bg-zinc-900 px-4 py-2 text-sm font-medium text-white dark:bg-white dark:text-zinc-900">Save private tracking link</a>
+    <p className="mt-2 text-xs text-zinc-500">Keep this private link safe. Anyone with it can view this order’s status.</p>
     <button onClick={() => setReceipt(null)} className="mt-5 rounded-lg border border-zinc-300 px-4 py-2 text-sm dark:border-zinc-700">Place another order</button>
   </section>;
 
