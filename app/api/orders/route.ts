@@ -23,7 +23,7 @@ export async function POST(request: Request) {
   const contact = body.contact.trim();
   if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug) || slug.length > 48 ||
       name.length < 2 || name.length > 100 ||
-      contact.length < 5 || contact.length > 160 || /[\\r\\n]/.test(contact)) {
+      contact.length < 5 || contact.length > 160 || /[\r\n]/.test(contact)) {
     return NextResponse.json({ error: "Check the storefront, buyer name and contact details." }, { status: 400 });
   }
   if (body.items.length < 1 || body.items.length > 20 ||
