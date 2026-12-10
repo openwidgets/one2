@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useWorkspace } from "@/components/workspace/workspace-context";
 
@@ -15,21 +15,26 @@ export default function OrdersPage() {
   const { organizationId, workspaces, role, loading: workspaceLoading, apiUrl } = useWorkspace();
   const [orders, setOrders] = useState<Order[]>([]);
   const [loading, setLoading] = useState(true);
+  const [refreshing, setRefreshing] = useState(false);
+  const hasLoaded = useRef(false);
   const [busyId, setBusyId] = useState("");
   const [error, setError] = useState("");
   const [filter, setFilter] = useState("all");
   const canManage = ["owner", "admin", "manager"].includes(role);
 
   const load = useCallback(async () => {
-    if (!organizationId) { setOrders([]); setLoading(false); return; }
-    setLoading(true); setError("");
+    if (!organizationId) { setOrders([]); setLoading(false); hasLoaded.current = true; return; }
+    if (hasLoaded.current) setRefreshing(true);
+    else setLoading(true);
+    setError("");
     try {
       const response = await fetch(apiUrl("/api/orders/inbox"), { cache: "no-store" });
       const payload = await response.json();
       if (!response.ok) throw new Error(payload.error || "Could not load orders.");
       setOrders(Array.isArray(payload.orders) ? payload.orders : []);
+      hasLoaded.current = true;
     } catch (cause) { setError(cause instanceof Error ? cause.message : "Could not load orders."); }
-    finally { setLoading(false); }
+    finally { setLoading(false); setRefreshing(false); }
   }, [organizationId, apiUrl]);
 
   useEffect(() => { void load(); }, [load]);
@@ -55,7 +60,7 @@ export default function OrdersPage() {
 
   return <main className="mx-auto max-w-5xl px-6 py-10">
     <div className="mb-7 flex flex-wrap items-end justify-between gap-3"><div><p className="text-sm text-zinc-500">Seller workspace · {workspaces.find((w) => w.id === organizationId)?.name}</p><h1 className="mt-1 text-2xl font-semibold">Orders</h1><p className="mt-2 text-sm text-zinc-500">Review buyer order requests and update fulfilment status.</p></div><Link href="/dashboard" className="rounded-lg border border-zinc-300 px-3 py-2 text-sm dark:border-zinc-700">Dashboard</Link></div>
-    <div className="mb-5 flex flex-wrap items-center justify-between gap-3"><label className="flex items-center gap-2 text-sm">Filter <select value={filter} onChange={(e) => setFilter(e.target.value)} className="rounded-lg border border-zinc-300 bg-transparent px-3 py-2 dark:border-zinc-700"><option value="all">All orders</option>{["received","accepted","rejected","fulfilled","cancelled"].map((s) => <option key={s} value={s}>{s[0].toUpperCase()+s.slice(1)}</option>)}</select></label><button onClick={() => void load()} className="rounded-lg border border-zinc-300 px-3 py-2 text-sm dark:border-zinc-700">Refresh</button></div>
+    <div className="mb-5 flex flex-wrap items-center justify-between gap-3"><label className="flex items-center gap-2 text-sm">Filter <select value={filter} onChange={(e) => setFilter(e.target.value)} className="rounded-lg border border-zinc-300 bg-transparent px-3 py-2 dark:border-zinc-700"><option value="all">All orders</option>{["received","accepted","rejected","fulfilled","cancelled"].map((s) => <option key={s} value={s}>{s[0].toUpperCase()+s.slice(1)}</option>)}</select></label><button onClick={() => void load()} disabled={refreshing} className="rounded-lg border border-zinc-300 px-3 py-2 text-sm disabled:opacity-50 dark:border-zinc-700">{refreshing ? "Refreshing…" : "Refresh"}</button></div>
     {error && <p role="alert" className="mb-4 rounded-lg bg-red-50 p-3 text-sm text-red-700 dark:bg-red-950/40 dark:text-red-300">{error}</p>}
     {!canManage && <p className="mb-4 text-sm text-zinc-500">You can view orders. Only an owner, admin or manager can update order status.</p>}
     <p className="mb-3 text-xs text-zinc-500">Showing {visible.length} of {orders.length} orders</p>
