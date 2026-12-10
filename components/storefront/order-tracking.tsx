@@ -12,6 +12,14 @@ type TrackingData = {
 
 const money = (paise: number) => (paise / 100).toLocaleString("en-IN", { style: "currency", currency: "INR" });
 const pretty = (value: string) => value.replaceAll("_", " ");
+const safeCarrierUrl = (value: string) => {
+  try {
+    const url = new URL(value);
+    return url.protocol === "https:" ? url.toString() : null;
+  } catch {
+    return null;
+  }
+};
 
 export function BuyerOrderTracking({ orderId }: { orderId: string }) {
   const [data, setData] = useState<TrackingData | null>(null);
@@ -58,7 +66,7 @@ export function BuyerOrderTracking({ orderId }: { orderId: string }) {
       {!delivery ? <p className="mt-2 text-sm text-zinc-500">The seller has not added courier tracking yet.</p> : <>
         <p className="mt-2 text-sm">{delivery.carrierName} · <strong className="capitalize">{pretty(delivery.status)}</strong></p>
         {delivery.trackingReference && <p className="mt-1 text-sm text-zinc-500">Tracking reference: {delivery.trackingReference}</p>}
-        {delivery.trackingUrl && <a href={delivery.trackingUrl} target="_blank" rel="noreferrer" className="mt-2 inline-block text-sm underline">Open carrier tracking</a>}
+        {safeCarrierUrl(delivery.trackingUrl) && <a href={safeCarrierUrl(delivery.trackingUrl)!} target="_blank" rel="noopener noreferrer" className="mt-2 inline-block text-sm underline">Open carrier tracking</a>}
       </>}
       {deliveryEvents.length > 0 && <ol className="mt-4 grid gap-3 border-l-2 border-zinc-200 pl-4 dark:border-zinc-700">{deliveryEvents.map((event, index) => <li key={index}><p className="text-sm font-medium capitalize">{pretty(event.newStatus)}</p><p className="text-xs text-zinc-500">{new Date(event.createdAt).toLocaleString("en-IN")}</p></li>)}</ol>}
     </section>
