@@ -42,6 +42,7 @@ export default function OrdersPage() {
         body: JSON.stringify({ organizationId, id: order.id, status }),
       });
       const payload = await response.json();
+      if (response.status === 409) await load();
       if (!response.ok) throw new Error(payload.error || "Could not update order.");
       setOrders((current) => current.map((entry) => entry.id === order.id ? { ...entry, order_status: payload.order.order_status, updated_at: payload.order.updated_at } : entry));
     } catch (cause) { setError(cause instanceof Error ? cause.message : "Could not update order."); }
