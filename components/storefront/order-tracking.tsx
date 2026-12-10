@@ -60,6 +60,7 @@ export function BuyerOrderTracking({ orderId }: { orderId: string }) {
   const { order, items, orderEvents, delivery, deliveryEvents } = data;
   const carrierUrl = delivery ? safeCarrierUrl(delivery.trackingUrl) : null;
   return <div className="grid gap-6">
+    <div className="flex justify-end"><button type="button" onClick={() => setRefreshKey((current) => current + 1)} disabled={refreshing} className="rounded-lg border border-zinc-300 px-3 py-2 text-sm disabled:opacity-50 dark:border-zinc-700">{refreshing ? "Refreshing…" : "Refresh status"}</button></div>
     {error && <p role="alert" className="rounded-xl border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900 dark:border-amber-900 dark:bg-amber-950/30 dark:text-amber-200">Could not refresh: {error}. Showing the last loaded status.</p>}
     <section className="rounded-2xl border border-zinc-200 p-5 dark:border-zinc-800">
       <p className="text-xs text-zinc-500">Order reference</p><h1 className="mt-1 font-mono text-xl">{order.id}</h1>
