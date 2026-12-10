@@ -74,6 +74,7 @@ export default function OrderDetailPage() {
         body: JSON.stringify({ carrierName, trackingReference, trackingUrl, status: deliveryStatus }),
       });
       const payload = await response.json();
+      if (response.status === 409) await load();
       if (!response.ok) throw new Error(payload.error || "Could not save delivery details.");
       setDelivery(payload.delivery);
       setDeliveryMessage("Delivery details saved.");
