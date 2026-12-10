@@ -3,6 +3,7 @@ import { createClient } from "@/lib/supabase/server";
 import { resolveOrganizationContext } from "@/lib/auth/organization-context";
 import { hasOrganizationPermission } from "@/lib/auth/roles";
 import { readJsonBody } from "@/lib/security/request-validation";
+import { canTransitionDeliveryStatus, isDeliveryStatus } from "@/lib/orders/delivery-status";
 
 export const runtime = "nodejs";
 type RouteContext = { params: Promise<{ id: string }> };
@@ -35,7 +36,7 @@ export async function PUT(request: Request, context: RouteContext) {
   const trackingUrl = body.trackingUrl.trim();
   const status = body.status;
   if (carrierName.length < 2 || carrierName.length > 100 || trackingReference.length > 160 ||
-      trackingUrl.length > 1000 || !["assigned", "picked_up", "in_transit", "delivered", "failed", "cancelled"].includes(status)) {
+      trackingUrl.length > 1000 || !isDeliveryStatus(status)) {
     return NextResponse.json({ error: "Check carrier name, tracking details and delivery status." }, { status: 400 });
   }
   if (trackingUrl) {
@@ -68,7 +69,7 @@ export async function PUT(request: Request, context: RouteContext) {
     .eq("organization_id", resolved.context.organizationId).maybeSingle();
   if (existingError) return NextResponse.json({ error: "Delivery tracking is unavailable. Apply migration 0065." }, { status: 503 });
 
-  if (existing && !transitions[existing.delivery_status]?.includes(status) && existing.delivery_status !== status) {
+  if (existing && !canTransitionDeliveryStatus(existing.delivery_status, status)) {
     return NextResponse.json({ error: "That delivery status transition is not allowed." }, { status: 409 });
   }
   const values = {
