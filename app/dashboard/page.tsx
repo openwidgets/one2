@@ -3,6 +3,7 @@ import {createClient} from "@/lib/supabase/server";
 const areas=[
  {href:"/discover",title:"Discover",detail:"Find published products and services from local sellers"},
  {href:"/storefront/manage",title:"Storefront & catalog",detail:"Publish your seller profile and manage listings"},
+ {href:"/enquiries",title:"Buyer enquiries",detail:"Read and respond to messages from customers"},
  {href:"/sales",title:"Sales",detail:"Customer enquiries and sales activity"},
  {href:"/inventory",title:"Inventory",detail:"Products, stock and availability"},
  {href:"/procurement",title:"Procurement",detail:"Purchasing and supplier workflows"},
