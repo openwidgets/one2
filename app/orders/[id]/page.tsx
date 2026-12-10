@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useWorkspace } from "@/components/workspace/workspace-context";
@@ -42,14 +42,17 @@ export default function OrderDetailPage() {
   const [deliveryMessage, setDeliveryMessage] = useState("");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const loadRequestId = useRef(0);
 
   const load = useCallback(async () => {
-    if (!organizationId) { setLoading(false); return; }
+    const requestId = ++loadRequestId.current;
+    if (!organizationId) { setLoading(false); setOrder(null); setEvents([]); setDelivery(null); return; }
     setLoading(true); setError("");
     try {
       const response = await fetch(apiUrl(`/api/orders/inbox/${encodeURIComponent(params.id)}`), { cache: "no-store" });
       const payload = await response.json();
       if (!response.ok) throw new Error(payload.error || "Could not load order.");
+      if (requestId !== loadRequestId.current) return;
       setOrder(payload.order);
       setEvents(payload.events || []);
       setDelivery(payload.delivery || null);
@@ -57,8 +60,11 @@ export default function OrderDetailPage() {
       setTrackingReference(payload.delivery?.tracking_reference || "");
       setTrackingUrl(payload.delivery?.tracking_url || "");
       setDeliveryStatus(payload.delivery?.delivery_status || "assigned");
-    } catch (cause) { setError(cause instanceof Error ? cause.message : "Could not load order."); }
-    finally { setLoading(false); }
+    } catch (cause) {
+      if (requestId === loadRequestId.current) setError(cause instanceof Error ? cause.message : "Could not load order.");
+    } finally {
+      if (requestId === loadRequestId.current) setLoading(false);
+    }
   }, [organizationId, apiUrl, params.id]);
 
   useEffect(() => { void load(); }, [load]);
