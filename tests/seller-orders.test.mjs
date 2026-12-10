@@ -24,3 +24,11 @@ test("seller order workflow prevents invalid transitions and does not update pay
   assert.match(page, /Payment:/);
   assert.match(page, /response\.status === 409\) await load\(\)/);
 });
+
+test("seller order refresh keeps the current list visible while loading", () => {
+  assert.match(page, /const \[refreshing, setRefreshing\] = useState\(false\)/);
+  assert.match(page, /const hasLoaded = useRef\(false\)/);
+  assert.match(page, /if \(hasLoaded\.current\) setRefreshing\(true\)/);
+  assert.match(page, /disabled=\{refreshing\}/);
+  assert.match(page, /Refreshing…/);
+});
