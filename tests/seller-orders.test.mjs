@@ -22,4 +22,5 @@ test("seller order workflow prevents invalid transitions and does not update pay
   assert.match(route, /\.eq\("order_status", current\.order_status\)/);
   assert.doesNotMatch(route, /payment_status\s*:/);
   assert.match(page, /Payment:/);
+  assert.match(page, /response\.status === 409\) await load\(\)/);
 });
