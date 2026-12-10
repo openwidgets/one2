@@ -8,88 +8,71 @@ export const runtime = "nodejs";
 
 type RouteContext = { params: Promise<{ id: string }> };
 
-export async function PATCH(request: Request, context: RouteContext) {
+async function authorize(request: Request, organizationId: unknown) {
   const supabase = await createClient();
-  const { data: { user }, error: authError } = await supabase.auth.getUser();
-  if (authError || !user) return NextResponse.json({ error: "Sign in required." }, { status: 401 });
+  const { data: { user }, error } = await supabase.auth.getUser();
+  if (error || !user) return { error: NextResponse.json({ error: "Sign in required." }, { status: 401 }) } as const;
+  const requested = typeof organizationId === "string" ? organizationId : new URL(request.url).searchParams.get("organizationId");
+  const resolved = await resolveOrganizationContext(supabase, user.id, requested);
+  if (!resolved.ok) return { error: resolved.response } as const;
+  if (!hasOrganizationPermission(resolved.context.role, "manage")) {
+    return { error: NextResponse.json({ error: "Manager permission required." }, { status: 403 }) } as const;
+  }
+  return { supabase, organizationId: resolved.context.organizationId } as const;
+}
 
+export async function PATCH(request: Request, context: RouteContext) {
   const parsed = await readJsonBody<Record<string, unknown>>(request, 12000);
   if (!parsed.ok) return NextResponse.json({ error: parsed.error }, { status: parsed.status });
   const body = parsed.data;
-  const resolved = await resolveOrganizationContext(
-    supabase,
-    user.id,
-    typeof body.organizationId === "string" ? body.organizationId : null
-  );
-  if (!resolved.ok) return resolved.response;
-  if (!hasOrganizationPermission(resolved.context.role, "manage")) {
-    return NextResponse.json({ error: "Manager permission required." }, { status: 403 });
-  }
+  const access = await authorize(request, body.organizationId);
+  if ("error" in access) return access.error;
 
-  const { id } = await context.params;
-  const patch: Record<string, unknown> = { updated_at: new Date().toISOString() };
+  const update: Record<string, unknown> = {};
+  if (typeof body.isActive === "boolean") update.is_active = body.isActive;
   if (body.name !== undefined) {
     if (typeof body.name !== "string" || body.name.trim().length < 2 || body.name.trim().length > 160) {
       return NextResponse.json({ error: "Item name must be 2–160 characters." }, { status: 400 });
     }
-    patch.name = body.name.trim();
+    update.name = body.name.trim();
   }
   if (body.description !== undefined) {
     if (typeof body.description !== "string" || body.description.length > 2000) {
-      return NextResponse.json({ error: "Description must be 2,000 characters or fewer." }, { status: 400 });
+      return NextResponse.json({ error: "Description must be at most 2,000 characters." }, { status: 400 });
     }
-    patch.description = body.description;
-  }
-  if (body.pricePaise !== undefined) {
-    if (!Number.isSafeInteger(body.pricePaise) || Number(body.pricePaise) < 0) {
-      return NextResponse.json({ error: "Price must be a non-negative integer in paise." }, { status: 400 });
-    }
-    patch.price_paise = body.pricePaise;
+    update.description = body.description.trim();
   }
   if (body.itemType !== undefined) {
     if (body.itemType !== "product" && body.itemType !== "service") {
       return NextResponse.json({ error: "Item type must be product or service." }, { status: 400 });
     }
-    patch.item_type = body.itemType;
+    update.item_type = body.itemType;
   }
-  if (body.isActive !== undefined) {
-    if (typeof body.isActive !== "boolean") return NextResponse.json({ error: "isActive must be boolean." }, { status: 400 });
-    patch.is_active = body.isActive;
+  if (body.pricePaise !== undefined) {
+    if (!Number.isSafeInteger(body.pricePaise) || Number(body.pricePaise) < 0) {
+      return NextResponse.json({ error: "Price must be a non-negative integer in paise." }, { status: 400 });
+    }
+    update.price_paise = body.pricePaise;
   }
+  if (Object.keys(update).length === 0) return NextResponse.json({ error: "No valid item changes supplied." }, { status: 400 });
+  update.updated_at = new Date().toISOString();
 
-  const { data, error } = await supabase
-    .from("storefront_items")
-    .update(patch)
-    .eq("id", id)
-    .eq("organization_id", resolved.context.organizationId)
-    .select("id,name,description,item_type,price_paise,currency_code,is_active")
-    .maybeSingle();
-  if (error) return NextResponse.json({ error: "Could not update catalog item." }, { status: 400 });
+  const { id } = await context.params;
+  const { data, error } = await access.supabase.from("storefront_items").update(update)
+    .eq("id", id).eq("organization_id", access.organizationId)
+    .select("id,name,description,item_type,price_paise,currency_code,is_active,updated_at").maybeSingle();
+  if (error) return NextResponse.json({ error: "Could not update catalog item." }, { status: 503 });
   if (!data) return NextResponse.json({ error: "Catalog item not found." }, { status: 404 });
   return NextResponse.json({ item: data });
 }
 
 export async function DELETE(request: Request, context: RouteContext) {
-  const supabase = await createClient();
-  const { data: { user }, error: authError } = await supabase.auth.getUser();
-  if (authError || !user) return NextResponse.json({ error: "Sign in required." }, { status: 401 });
-
-  const url = new URL(request.url);
-  const resolved = await resolveOrganizationContext(supabase, user.id, url.searchParams.get("organizationId"));
-  if (!resolved.ok) return resolved.response;
-  if (!hasOrganizationPermission(resolved.context.role, "manage")) {
-    return NextResponse.json({ error: "Manager permission required." }, { status: 403 });
-  }
-
+  const access = await authorize(request, null);
+  if ("error" in access) return access.error;
   const { id } = await context.params;
-  const { data, error } = await supabase
-    .from("storefront_items")
-    .update({ is_active: false, updated_at: new Date().toISOString() })
-    .eq("id", id)
-    .eq("organization_id", resolved.context.organizationId)
-    .select("id")
-    .maybeSingle();
-  if (error) return NextResponse.json({ error: "Could not deactivate catalog item." }, { status: 400 });
+  const { data, error } = await access.supabase.from("storefront_items").delete()
+    .eq("id", id).eq("organization_id", access.organizationId).select("id").maybeSingle();
+  if (error) return NextResponse.json({ error: "Could not remove catalog item." }, { status: 503 });
   if (!data) return NextResponse.json({ error: "Catalog item not found." }, { status: 404 });
   return NextResponse.json({ success: true });
 }

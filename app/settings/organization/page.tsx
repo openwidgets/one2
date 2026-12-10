@@ -1,5 +1,5 @@
 "use client";
-import { FormEvent, useEffect, useMemo, useState } from "react";
+import { FormEvent, useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/client";
 type Organization={id:string;name:string;slug:string;created_at:string};
@@ -10,8 +10,8 @@ export default function OrganizationSettingsPage(){
  const [organizations,setOrganizations]=useState<Organization[]>([]),[branches,setBranches]=useState<Branch[]>([]),[memberships,setMemberships]=useState<Membership[]>([]);
  const [name,setName]=useState(""),[branchName,setBranchName]=useState("Head Office"),[branchCode,setBranchCode]=useState("HQ");
  const [loading,setLoading]=useState(true),[creating,setCreating]=useState(false),[error,setError]=useState(""),[notice,setNotice]=useState("");
- async function load(){setLoading(true);setError("");const [o,m,b]=await Promise.all([supabase.from("organizations").select("id,name,slug,created_at").order("created_at"),supabase.from("organization_members").select("organization_id,role"),supabase.from("branches").select("id,organization_id,name,code,is_default,is_active").order("is_default",{ascending:false})]);const issue=o.error||m.error||b.error;if(issue)setError(issue.message);setOrganizations(o.data||[]);setMemberships(m.data||[]);setBranches(b.data||[]);setLoading(false);}
- useEffect(()=>{void load();},[]);
+ const load=useCallback(async()=>{setLoading(true);setError("");const [o,m,b]=await Promise.all([supabase.from("organizations").select("id,name,slug,created_at").order("created_at"),supabase.from("organization_members").select("organization_id,role"),supabase.from("branches").select("id,organization_id,name,code,is_default,is_active").order("is_default",{ascending:false})]);const issue=o.error||m.error||b.error;if(issue)setError(issue.message);setOrganizations(o.data||[]);setMemberships(m.data||[]);setBranches(b.data||[]);setLoading(false);},[supabase]);
+ useEffect(()=>{void load();},[load]);
  const slugify=(s:string)=>s.toLowerCase().trim().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,60);
  async function submit(e:FormEvent<HTMLFormElement>){e.preventDefault();setCreating(true);setError("");setNotice("");const {error:e2}=await supabase.rpc("create_organization",{p_name:name.trim(),p_slug:slugify(name),p_branch_name:branchName.trim(),p_branch_code:branchCode.trim().toUpperCase()});if(e2)setError(e2.message.includes("organizations_slug_key")?"That organization URL is already in use. Try a more distinctive name.":e2.message);else{setName("");setNotice("Organization created. You are its owner and the default branch is ready.");await load();}setCreating(false);}
  return <main className="mx-auto w-full max-w-3xl px-6 py-10">
