@@ -34,3 +34,10 @@ test("seller order refresh keeps the current list visible while loading", () => 
   assert.match(page, /disabled=\{refreshing\}/);
   assert.match(page, /Refreshing…/);
 });
+
+test("seller order list ignores responses from superseded workspace loads", () => {
+  assert.match(page, /const loadRequestId = useRef\(0\)/);
+  assert.match(page, /const requestId = \+\+loadRequestId\.current/);
+  assert.match(page, /requestId !== loadRequestId\.current/);
+  assert.match(page, /requestId === loadRequestId\.current/);
+});
