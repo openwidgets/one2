@@ -23,10 +23,19 @@ export async function GET(request: Request, context: RouteContext) {
   if (error) return NextResponse.json({ error: "Could not load order." }, { status: 503 });
   if (!order) return NextResponse.json({ error: "Order not found." }, { status: 404 });
 
-  const { data: events, error: eventsError } = await supabase.from("storefront_order_events")
-    .select("id,event_type,previous_status,new_status,created_at,actor_user_id")
+  const [{ data: events, error: eventsError }, { data: delivery, error: deliveryError }] = await Promise.all([
+    supabase.from("storefront_order_events").select("id,event_type,previous_status,new_status,created_at,actor_user_id")
+      .eq("order_id", id).eq("organization_id", resolved.context.organizationId)
+      .order("created_at", { ascending: true }).limit(100),
+    supabase.from("storefront_order_deliveries").select("id,carrier_name,tracking_reference,tracking_url,delivery_status,created_at,updated_at")
+      .eq("order_id", id).eq("organization_id", resolved.context.organizationId).maybeSingle(),
+  ]);
+  if (eventsError) return NextResponse.json({ error: "Order loaded, but its status history is unavailable. Apply migration 0064." }, { status: 503 });
+  if (deliveryError) return NextResponse.json({ error: "Delivery tracking is unavailable. Apply migration 0065." }, { status: 503 });
+  const { data: deliveryEvents, error: deliveryEventsError } = await supabase.from("storefront_delivery_events")
+    .select("id,event_type,previous_status,new_status,carrier_name,tracking_reference,created_at")
     .eq("order_id", id).eq("organization_id", resolved.context.organizationId)
     .order("created_at", { ascending: true }).limit(100);
-  if (eventsError) return NextResponse.json({ error: "Order loaded, but its status history is unavailable. Apply migration 0064." }, { status: 503 });
-  return NextResponse.json({ order, events: events || [] }, { headers: { "Cache-Control": "no-store" } });
+  if (deliveryEventsError) return NextResponse.json({ error: "Delivery history is unavailable. Apply migration 0065." }, { status: 503 });
+  return NextResponse.json({ order, events: events || [], delivery: delivery || null, deliveryEvents: deliveryEvents || [] }, { headers: { "Cache-Control": "no-store" } });
 }
