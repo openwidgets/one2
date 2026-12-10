@@ -29,3 +29,10 @@ test("public order API validates input, rate limits and calls the database funct
   assert.ok(route.includes(String.raw`/[\\r\\n]/.test(contact)`) === false);
   assert.ok(route.includes(String.raw`/[\r\n]/.test(contact)`));
 });
+
+test("buyer order form locks submitted details until the request finishes", () => {
+  const form = readFileSync(new URL("../components/storefront/order-form.tsx", import.meta.url), "utf8");
+  assert.match(form, /if \(busy\) return/);
+  assert.equal((form.match(/disabled=\{busy\}/g) || []).length, 3);
+  assert.match(form, /disabled=\{busy \|\| !selected\.length\}/);
+});
