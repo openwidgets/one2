@@ -15,7 +15,14 @@ export default function OrderDetailPage() {
   const params = useParams<{ id: string }>();
   const { organizationId, loading: workspaceLoading, apiUrl } = useWorkspace();
   const [order, setOrder] = useState<Order | null>(null);
-  const [events, setEvents] = useState<Event[]>([]);\n  const [delivery, setDelivery] = useState<Delivery | null>(null);\n  const [carrierName, setCarrierName] = useState("");\n  const [trackingReference, setTrackingReference] = useState("");\n  const [trackingUrl, setTrackingUrl] = useState("");\n  const [deliveryStatus, setDeliveryStatus] = useState("assigned");\n  const [savingDelivery, setSavingDelivery] = useState(false);\n  const [deliveryMessage, setDeliveryMessage] = useState("");
+  const [events, setEvents] = useState<Event[]>([]);
+  const [delivery, setDelivery] = useState<Delivery | null>(null);
+  const [carrierName, setCarrierName] = useState("");
+  const [trackingReference, setTrackingReference] = useState("");
+  const [trackingUrl, setTrackingUrl] = useState("");
+  const [deliveryStatus, setDeliveryStatus] = useState("assigned");
+  const [savingDelivery, setSavingDelivery] = useState(false);
+  const [deliveryMessage, setDeliveryMessage] = useState("");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
@@ -26,12 +33,29 @@ export default function OrderDetailPage() {
       const response = await fetch(apiUrl(`/api/orders/inbox/${encodeURIComponent(params.id)}`), { cache: "no-store" });
       const payload = await response.json();
       if (!response.ok) throw new Error(payload.error || "Could not load order.");
-      setOrder(payload.order); setEvents(payload.events || []); setDelivery(payload.delivery || null);\n      setCarrierName(payload.delivery?.carrier_name || ""); setTrackingReference(payload.delivery?.tracking_reference || "");\n      setTrackingUrl(payload.delivery?.tracking_url || ""); setDeliveryStatus(payload.delivery?.delivery_status || "assigned");
+      setOrder(payload.order); setEvents(payload.events || []); setDelivery(payload.delivery || null);
+      setCarrierName(payload.delivery?.carrier_name || ""); setTrackingReference(payload.delivery?.tracking_reference || "");
+      setTrackingUrl(payload.delivery?.tracking_url || ""); setDeliveryStatus(payload.delivery?.delivery_status || "assigned");
     } catch (cause) { setError(cause instanceof Error ? cause.message : "Could not load order."); }
     finally { setLoading(false); }
   }, [organizationId, apiUrl, params.id]);
 
-  useEffect(() => { void load(); }, [load]);\n\n  async function saveDelivery(event: React.FormEvent<HTMLFormElement>) {\n    event.preventDefault(); setSavingDelivery(true); setDeliveryMessage("");\n    try {\n      const response = await fetch(apiUrl(`/api/orders/inbox/${encodeURIComponent(params.id)}/delivery`), {\n        method: "PUT", headers: { "Content-Type": "application/json" },\n        body: JSON.stringify({ carrierName, trackingReference, trackingUrl, status: deliveryStatus }),\n      });\n      const payload = await response.json();\n      if (!response.ok) throw new Error(payload.error || "Could not save delivery details.");\n      setDelivery(payload.delivery); setDeliveryMessage("Delivery details saved.");\n      await load();\n    } catch (cause) { setDeliveryMessage(cause instanceof Error ? cause.message : "Could not save delivery details."); }\n    finally { setSavingDelivery(false); }\n  }
+  useEffect(() => { void load(); }, [load]);
+
+  async function saveDelivery(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault(); setSavingDelivery(true); setDeliveryMessage("");
+    try {
+      const response = await fetch(apiUrl(`/api/orders/inbox/${encodeURIComponent(params.id)}/delivery`), {
+        method: "PUT", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ carrierName, trackingReference, trackingUrl, status: deliveryStatus }),
+      });
+      const payload = await response.json();
+      if (!response.ok) throw new Error(payload.error || "Could not save delivery details.");
+      setDelivery(payload.delivery); setDeliveryMessage("Delivery details saved.");
+      await load();
+    } catch (cause) { setDeliveryMessage(cause instanceof Error ? cause.message : "Could not save delivery details."); }
+    finally { setSavingDelivery(false); }
+  }
 
   if (workspaceLoading || loading) return <main className="mx-auto max-w-3xl px-6 py-12 text-sm text-zinc-500">Loading order details…</main>;
   if (!order) return <main className="mx-auto max-w-3xl px-6 py-12"><p role="alert" className="text-sm text-red-700">{error || "Order not found."}</p><Link href="/orders" className="mt-4 inline-block underline">Back to orders</Link></main>;
