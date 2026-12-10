@@ -48,3 +48,8 @@ test("seller status updates ignore responses from a previous workspace", () => {
   assert.match(page, /requestOrganizationId !== organizationId/);
   assert.match(page, /statusRequestId\.current \+= 1/);
 });
+
+test("seller order list reads are scoped to the selected workspace", () => {
+  assert.match(page, /api\/orders\/inbox\?organizationId=\$\{encodeURIComponent\(organizationId\)\}/);
+  assert.match(route, /searchParams\.get\("organizationId"\)/);
+});
