@@ -75,15 +75,18 @@ export async function PUT(request: Request, context: RouteContext) {
     carrier_name: carrierName, tracking_reference: trackingReference,
     tracking_url: trackingUrl, delivery_status: status, updated_at: new Date().toISOString(),
   };
-  const query = existing
-    ? supabase.from("storefront_order_deliveries").update(values).eq("id", existing.id)
-    : supabase.from("storefront_order_deliveries").insert({
+  const selection = "id,carrier_name,tracking_reference,tracking_url,delivery_status,created_at,updated_at";
+  const result = existing
+    ? await supabase.from("storefront_order_deliveries").update(values)
+        .eq("id", existing.id)
+        .eq("organization_id", resolved.context.organizationId)
+        .eq("delivery_status", existing.delivery_status)
+        .select(selection)
+        .maybeSingle()
+    : await supabase.from("storefront_order_deliveries").insert({
         ...values, order_id: id, organization_id: resolved.context.organizationId,
-      });
-  const { data, error } = await query
-    .eq("organization_id", resolved.context.organizationId)
-    .select("id,carrier_name,tracking_reference,tracking_url,delivery_status,created_at,updated_at")
-    .single();
-  if (error) return NextResponse.json({ error: "Could not save delivery tracking." }, { status: 503 });
-  return NextResponse.json({ delivery: data }, { headers: { "Cache-Control": "no-store" } });
+      }).select(selection).single();
+  if (result.error) return NextResponse.json({ error: "Could not save delivery tracking." }, { status: 503 });
+  if (!result.data) return NextResponse.json({ error: "Delivery status changed in another session. Refresh and try again." }, { status: 409 });
+  return NextResponse.json({ delivery: result.data }, { headers: { "Cache-Control": "no-store" } });
 }
