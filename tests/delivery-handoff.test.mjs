@@ -27,6 +27,7 @@ test("delivery status is separate from payment and validates transitions", () =>
   assert.match(route, /canTransitionDeliveryStatus/);
   assert.match(route, /isDeliveryStatus/);
   assert.match(page, /getAvailableDeliveryStatuses/);
+  assert.match(page, /response\.status === 409\) await load\(\)/);
   assert.match(sharedStatuses, /assigned: \["picked_up", "cancelled"\]/);
   assert.match(sharedStatuses, /picked_up: \["in_transit", "failed", "cancelled"\]/);
   assert.match(sharedStatuses, /in_transit: \["delivered", "failed"\]/);
