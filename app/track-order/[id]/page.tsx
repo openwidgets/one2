@@ -5,6 +5,7 @@ export const dynamic = "force-dynamic";
 export const metadata = {
   title: "Track your one2 order",
   referrer: "no-referrer",
+  robots: { index: false, follow: false, noarchive: true },
 };
 
 export default async function BuyerOrderTrackingPage({ params }: { params: Promise<{ id: string }> }) {
