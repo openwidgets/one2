@@ -50,7 +50,7 @@ export default function OrderDetailPage() {
     if (!organizationId) { setLoading(false); setOrder(null); setEvents([]); setDelivery(null); return; }
     setLoading(true); setError("");
     try {
-      const response = await fetch(apiUrl(`/api/orders/inbox/${encodeURIComponent(params.id)}`), { cache: "no-store" });
+      const response = await fetch(apiUrl(`/api/orders/inbox/${encodeURIComponent(params.id)}?organizationId=${encodeURIComponent(organizationId)}`), { cache: "no-store" });
       const payload = await response.json();
       if (!response.ok) throw new Error(payload.error || "Could not load order.");
       if (requestId !== loadRequestId.current) return;
