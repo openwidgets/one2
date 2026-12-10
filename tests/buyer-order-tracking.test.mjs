@@ -34,6 +34,10 @@ test("buyer view separates order, payment and delivery states without exposing b
   assert.match(page, /useRef<string \| null>\(null\)/);
   assert.match(page, /window\.history\.replaceState/);
   assert.match(page, /!url\.username && !url\.password/);
+  assert.match(page, /Refresh status/);
+  assert.match(page, /setRefreshKey\(\(current\) => current \+ 1\)/);
+  assert.match(page, /cache: "no-store"/);
+  assert.match(page, /Showing the last loaded status/);
 });
 
 test("order confirmation gives the buyer a private tracking link", () => {
