@@ -46,6 +46,7 @@ export function BuyerOrderTracking({ orderId }: { orderId: string }) {
   if (loading) return <p className="text-sm text-zinc-500">Loading your order status…</p>;
   if (error || !data) return <p role="alert" className="rounded-xl border border-zinc-200 p-4 text-sm text-zinc-600 dark:border-zinc-800">{error || "Order tracking is unavailable."}</p>;
   const { order, items, orderEvents, delivery, deliveryEvents } = data;
+  const carrierUrl = delivery ? safeCarrierUrl(delivery.trackingUrl) : null;
   return <div className="grid gap-6">
     <section className="rounded-2xl border border-zinc-200 p-5 dark:border-zinc-800">
       <p className="text-xs text-zinc-500">Order reference</p><h1 className="mt-1 font-mono text-xl">{order.id}</h1>
@@ -66,7 +67,7 @@ export function BuyerOrderTracking({ orderId }: { orderId: string }) {
       {!delivery ? <p className="mt-2 text-sm text-zinc-500">The seller has not added courier tracking yet.</p> : <>
         <p className="mt-2 text-sm">{delivery.carrierName} · <strong className="capitalize">{pretty(delivery.status)}</strong></p>
         {delivery.trackingReference && <p className="mt-1 text-sm text-zinc-500">Tracking reference: {delivery.trackingReference}</p>}
-        {safeCarrierUrl(delivery.trackingUrl) && <a href={safeCarrierUrl(delivery.trackingUrl)!} target="_blank" rel="noopener noreferrer" className="mt-2 inline-block text-sm underline">Open carrier tracking</a>}
+        {carrierUrl && <a href={carrierUrl} target="_blank" rel="noopener noreferrer" className="mt-2 inline-block text-sm underline">Open carrier tracking</a>}
       </>}
       {deliveryEvents.length > 0 && <ol className="mt-4 grid gap-3 border-l-2 border-zinc-200 pl-4 dark:border-zinc-700">{deliveryEvents.map((event, index) => <li key={index}><p className="text-sm font-medium capitalize">{pretty(event.newStatus)}</p><p className="text-xs text-zinc-500">{new Date(event.createdAt).toLocaleString("en-IN")}</p></li>)}</ol>}
     </section>
