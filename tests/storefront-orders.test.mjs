@@ -26,4 +26,6 @@ test("public order API validates input, rate limits and calls the database funct
   assert.match(route, /readJsonBody/);
   assert.match(route, /one2_create_storefront_order/);
   assert.match(route, /Payment has not been collected/);
+  assert.ok(route.includes(String.raw`/[\\r\\n]/.test(contact)`) === false);
+  assert.ok(route.includes(String.raw`/[\r\n]/.test(contact)`));
 });
