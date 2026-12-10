@@ -7,6 +7,7 @@ const createRoute = readFileSync(new URL("../app/api/orders/route.ts", import.me
 const trackRoute = readFileSync(new URL("../app/api/orders/track/route.ts", import.meta.url), "utf8");
 const form = readFileSync(new URL("../components/storefront/order-form.tsx", import.meta.url), "utf8");
 const page = readFileSync(new URL("../components/storefront/order-tracking.tsx", import.meta.url), "utf8");
+const trackingPage = readFileSync(new URL("../app/track-order/[id]/page.tsx", import.meta.url), "utf8");
 
 test("buyer tracking issues a random token and stores only its digest", () => {
   assert.match(createRoute, /randomUUID/);
@@ -20,6 +21,8 @@ test("public tracking requires matching order and token and is rate limited", ()
   assert.match(trackRoute, /one2_get_buyer_order_tracking/);
   assert.match(trackRoute, /enforceRateLimit/);
   assert.match(trackRoute, /Cache-Control.*no-store/);
+  assert.match(trackingPage, /referrer: "no-referrer"/);
+  assert.match(trackingPage, /robots: \{ index: false, follow: false, noarchive: true \}/);
 });
 
 test("buyer view separates order, payment and delivery states without exposing buyer contact", () => {
