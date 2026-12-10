@@ -74,3 +74,9 @@ test("seller detail page uses the shared delivery transition helper", () => {
   assert.match(page, /getAvailableDeliveryStatuses\(delivery\.delivery_status\)/);
   assert.doesNotMatch(page, /const deliveryTransitions:/);
 });
+
+test("delivery API relies on the shared transition rules", () => {
+  assert.match(route, /canTransitionDeliveryStatus\(existing\.delivery_status, status\)/);
+  assert.doesNotMatch(route, /const transitions:/);
+  assert.match(sharedStatuses, /export function canTransitionDeliveryStatus/);
+});
