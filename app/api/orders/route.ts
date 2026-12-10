@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { randomUUID } from "node:crypto";
 import { createClient } from "@/lib/supabase/server";
 import { enforceRateLimit } from "@/lib/security/rate-limit";
 import { readJsonBody } from "@/lib/security/request-validation";
@@ -37,12 +38,14 @@ export async function POST(request: Request) {
   const ids = body.items.map((item) => (item as Record<string, unknown>).itemId);
   if (new Set(ids).size !== ids.length) return NextResponse.json({ error: "Remove duplicate item entries." }, { status: 400 });
 
+  const trackingToken = randomUUID();
   const supabase = await createClient();
-  const { data, error } = await supabase.rpc("one2_create_storefront_order", {
+  const { data, error } = await supabase.rpc("one2_create_storefront_order_with_tracking", {
     p_slug: slug,
     p_buyer_name: name,
     p_buyer_contact: contact,
     p_items: body.items,
+    p_tracking_token: trackingToken,
   });
   if (error || !data?.[0]) {
     return NextResponse.json({ error: "Could not place this order. The seller's catalogue may have changed." }, { status: 400 });
@@ -50,7 +53,7 @@ export async function POST(request: Request) {
   const order = data[0] as { order_id: string; subtotal_paise: number; currency_code: string };
   return NextResponse.json({
     success: true,
-    order: { id: order.order_id, subtotalPaise: Number(order.subtotal_paise), currencyCode: order.currency_code, paymentStatus: "unpaid" },
+    order: { id: order.order_id, subtotalPaise: Number(order.subtotal_paise), currencyCode: order.currency_code, paymentStatus: "unpaid", trackingToken },
     message: "Order request received. Payment has not been collected.",
   }, { status: 201, headers: { "Cache-Control": "no-store" } });
 }
