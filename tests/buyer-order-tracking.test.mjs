@@ -45,3 +45,11 @@ test("order confirmation gives the buyer a private tracking link", () => {
   assert.match(form, /trackingToken/);
   assert.match(form, /track-order/);
 });
+
+test("buyer tracking clears the previous order and token when the target changes", () => {
+  assert.match(page, /const previousOrderIdRef = useRef\(orderId\)/);
+  assert.match(page, /const orderChanged = previousOrderIdRef\.current !== orderId/);
+  assert.match(page, /previousOrderIdRef\.current = orderId/);
+  assert.match(page, /tokenRef\.current = null/);
+  assert.match(page, /setData\(null\)/);
+});
