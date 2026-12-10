@@ -30,7 +30,7 @@ export function BuyerOrderTracking({ orderId }: { orderId: string }) {
   const [refreshKey, setRefreshKey] = useState(0);
 
   useEffect(() => {
-    if (data) setRefreshing(true);
+    if (refreshKey > 0) setRefreshing(true);
     else setLoading(true);
     setError("");
     if (tokenRef.current === null) {
