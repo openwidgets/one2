@@ -1,33 +1,9 @@
-# one2 Supabase foundation recovery
+# one2 database migration baseline
 
-## Why this exists
+This repository currently contains a **partial migration slice** beginning at 0059. The migration filename checker now validates that the files present are sequential, while clearly warning when the repository does not contain the original baseline. It does not pretend that the earlier migrations have been recovered.
 
-The repository currently has application migrations numbered 0059 and 0060. They depend on an existing foundation: `organizations`, `organization_members`, `branches`, `public.has_org_role(...)`, and the `create_organization` RPC. The earlier 0001–0058 migration files are not present in this repository, so they must not be reconstructed by guessing or applied out of order.
+Use `npm run check:migrations -- --require-start 0001` when auditing a repository that is expected to contain its complete migration history. The normal CI check omits that strict option because this repository is an incremental application-code overlay on an existing database foundation.
 
-## Read-only project audit
+The tenant security preflight checks RLS and policy declarations present in the available migration slice. If a helper such as `public.has_org_role` is referenced but its definition is absent from this partial slice, the checker reports it as an external prerequisite rather than certifying the function. Inspect the live function definition and grants before applying these migrations.
 
-1. Open the intended one2 project in Supabase Dashboard.
-2. Open SQL Editor.
-3. Run `supabase/audits/one2-foundation-audit.sql`.
-4. Save/export the result grid for review. The script only reads PostgreSQL catalogs and information_schema; it does not modify project data or schema.
-
-The audit checks required tables, columns, helper functions and RLS-enabled state for the storefront tables. A PRESENT result proves only that the named object exists; it does not prove the function body, grants, policies, or data isolation are correct.
-
-## Migration recovery gate
-
-Before applying 0059 or 0060 to any environment:
-
-- Obtain the authoritative 0001–0058 SQL files from the original Kanmani Batch 32 source repository/archive or the target project's migration history.
-- Compare each file against the live schema and recorded migration versions.
-- Confirm the exact `has_org_role` signature and implementation, including its membership check and pinned search_path.
-- Confirm `create_organization` argument names and behavior match the settings page.
-- Confirm `organization_members` columns and role values match the API.
-- Review RLS policies and grants in the live database, not only migration text.
-- Run the complete ordered migration set against a disposable Supabase project first.
-- Back up the target project and use the normal Supabase migration workflow only after the dry run succeeds.
-
-Do not create placeholder migrations 0001–0058 just to make CI green. Do not mark migrations as applied unless the corresponding schema changes have actually been verified.
-
-## Current code gate
-
-The CI migration preflight is expected to fail until the ordered foundation is restored. Unit tests passing does not mean the database schema, RLS, or production build is verified; downstream CI steps are skipped after the migration gate fails.
+**Important:** CI passing these static checks does not prove that migrations can safely run on the Supabase project. Recover and compare the authoritative earlier SQL history, check the Supabase migration ledger, and dry-run the complete migration sequence against a disposable project first.
