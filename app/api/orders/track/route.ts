@@ -19,7 +19,7 @@ function trackingResponse(body: Record<string, unknown>, status = 200) {
 export async function POST(request: Request) {
   const ip = request.headers.get("x-real-ip") || "unknown";
   const limited = await enforceRateLimit({ key: `buyer-track:${ip}`, limit: 30, windowSeconds: 600 });
-  if (limited) return limited;
+  if (limited) {\n    limited.headers.set("Cache-Control", "no-store, max-age=0");\n    limited.headers.set("Referrer-Policy", "no-referrer");\n    return limited;\n  }
   const parsed = await readJsonBody<Record<string, unknown>>(request, 2000);
   if (!parsed.ok) return trackingResponse({ error: parsed.error }, parsed.status);
   const { orderId, trackingToken } = parsed.data;
