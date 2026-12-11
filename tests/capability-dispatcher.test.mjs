@@ -109,4 +109,10 @@ test("does not expose handler exceptions or accept non-object output", async () 
     handlers: { [record.slug]: async () => "not-an-object" },
   });
   assert.equal(invalid.code, "handler_failed");
+
+  const disguised = await dispatchCapabilityInvocation({
+    registry, invocation: { ...invocation, dry_run: false }, context,
+    handlers: { [record.slug]: async () => ({ toJSON: () => "not-an-object" }) },
+  });
+  assert.equal(disguised.code, "handler_failed");
 });
