@@ -53,3 +53,12 @@ test("buyer tracking clears the previous order and token when the target changes
   assert.match(page, /tokenRef\.current = null/);
   assert.match(page, /setData\(null\)/);
 });
+
+test("every tracking API response, including errors and rate limits, is private and non-cacheable", () => {
+  const responseHelper = createRoute.match(/function trackingResponse[\\s\\S]*?\\n}\\n/);
+  assert.ok(responseHelper, "tracking responses use a shared header helper");
+  assert.match(responseHelper[0], /Cache-Control.*no-store/);
+  assert.match(responseHelper[0], /Referrer-Policy.*no-referrer/);
+  assert.match(createRoute, /if \(limited\) \{[\\s\\S]*limited\.headers\.set\("Cache-Control"/);
+  assert.doesNotMatch(createRoute, /return NextResponse\.json/);
+});
