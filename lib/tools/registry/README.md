@@ -41,7 +41,7 @@ The validator checks JSONL parsing, required fields, risk tiers, JSON Schema obj
 
 ## Metadata search
 
-The metadata-only search service is in `search.mjs` and its TypeScript declarations are in `search.d.mts`. The authenticated endpoint is `GET /api/tools/capabilities` with optional `q`, `module`, `limit`, and `organization_id` query parameters. It requires a signed-in user with verified organization membership, is rate-limited per user, returns no-store responses, and never executes a capability. Search is intentionally unavailable until the source catalog is imported and passes loader integrity checks.
+The metadata-only search service is in `search.mjs` and its TypeScript declarations are in `search.d.mts`. The authenticated endpoint is `GET /api/tools/capabilities` with optional `q`, `module`, `limit`, and `organization_id` query parameters. A strict parser rejects unknown or duplicate parameters, non-canonical limits, oversized values, and blank explicit organization IDs before membership lookup or rate limiting. It requires a signed-in user with verified organization membership, is rate-limited per user, returns no-store responses on success and failure, and never executes a capability. Search is intentionally unavailable until the source catalog is imported and passes loader integrity checks.
 
 ## Widget mapping
 
