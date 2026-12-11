@@ -7,6 +7,12 @@ export interface VerifiedCapabilityRegistry {
   source: { sha256: string; bytes: number; records: number };
 }
 
+export type CapabilitySearchParamsResult =
+  | { ok: true; query: string; module: string; limit: number; organizationId: string | null }
+  | { ok: false; error: string };
+
+export function parseCapabilitySearchParams(params: URLSearchParams): CapabilitySearchParamsResult;
+
 export function searchCapabilities(
   registry: Pick<VerifiedCapabilityRegistry, "records">,
   request?: CapabilitySearchRequest,
