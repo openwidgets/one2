@@ -23,7 +23,7 @@ The integration is additive. Existing ERP, seller, buyer, catalog, and order rou
 
 The ZIP catalog records use these source fields: `id`, `slug`, `module`, `module_title`, `engine_id`, `title`, `description`, `risk_tier`, `requires_approval`, `widget_slug`, `tags`, and `input_schema`.
 
-The app-facing contract is defined in `lib/tools/contracts.ts`. Preserve the source slug as the stable capability identifier. Do not infer that a capability is executable merely because it exists in the catalog.
+The app-facing contract is defined in `lib/tools/contracts.ts`. Preserve the source slug as the stable capability identifier. Do not infer that a capability is executable merely because it exists in the catalog. The metadata-only search implementation is in `lib/tools/registry/search.mjs`; the authenticated GET endpoint is `/api/tools/capabilities`. It requires a verified organization membership, applies per-user rate limiting, bounds query/limit inputs, disables caching, and does not execute capabilities. It fails closed while the source catalog is absent or fails integrity checks.
 
 ## Security invariants
 
@@ -41,7 +41,7 @@ The app-facing contract is defined in `lib/tools/contracts.ts`. Preserve the sou
 1. Foundation and contracts (this batch).
 2. Registry import, schema validation, duplicate detection, and slug mapping.
 3. Widget porting into the existing application shell.
-4. Authenticated capability search and read-only execution path.
+4. Authenticated capability search and read-only execution path. The metadata search service and authenticated discovery endpoint are now scaffolded; they remain unavailable until the verified catalog is imported.
 5. Approval workflow, mutation execution, and audit events.
 6. MCP/OAuth integration with real workspace identity.
 7. Webhook integration with signature verification and idempotency.
