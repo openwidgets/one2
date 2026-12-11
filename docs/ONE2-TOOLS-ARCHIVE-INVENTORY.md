@@ -1,13 +1,13 @@
 # one2.tools archive inventory and import decisions
 
-This document records the source-level disposition of the supplied `one2-tools-combined(1).zip`. The archive contains 83 entries (19,440,265 uncompressed bytes), including the 10,646,294-byte capability catalog.
+This document records the source-level disposition of the supplied `one2-tools-combined(1).zip`. The archive contains 83 entries (19,440,265 uncompressed bytes), including the canonical 10,646,294-byte capability catalog.
 
 ## Importable source data
 
 | Source | Disposition |
 | --- | --- |
-| `internal/registry/data/capabilities_10000.jsonl` | Canonical source data; import byte-for-byte using the checksum-pinned importer. Still outstanding. |
-| Capability field definitions and metadata | Already represented by `lib/tools/contracts.ts`, validator, manifest, loader, and metadata search in this repository. |
+| `internal/registry/data/capabilities_10000.jsonl` | Canonical source data; committed byte-for-byte at `lib/tools/registry/data/capabilities_10000.jsonl`. Source size and SHA-256 verified against the manifest. |
+| Capability field definitions and metadata | Represented by `lib/tools/contracts.ts`, validator, manifest, loader, and metadata search. |
 
 ## UI source
 
@@ -29,12 +29,12 @@ This document records the source-level disposition of the supplied `one2-tools-c
 | `workspace/auth/oauth_server.go`, `internal/jwtutil/jwt.go` | Excluded pending a dedicated OAuth/JWT security review and integration contract. |
 | `app/api/webhooks/**` | Excluded pending fail-closed signature verification, authenticated tenant resolution, payload validation, and idempotent persistence review. |
 | `supabase/migrations/**`, `scripts/seed-10k.ts`, `cmd/seed-10k/**` | Excluded. Database work is intentionally deferred; reconcile existing schema and RLS before importing migrations or seed logic. |
-| `next.config.ts`, `vercel.json`, `package.json`, `tsconfig.json`, Tailwind/PostCSS config | Excluded because these are root-level configuration for a separate application and must not overwrite this repository's setup. |
+| `next.config.ts`, `vercel.json`, `package.json`, `tsconfig.json`, Tailwind/PostCSS config | Reference only. These are root-level configuration for a separate application and must not overwrite this repository's setup. |
 | `plugin-bundle/**`, `.env.production.example`, deployment checklists | Reference only; no credentials, plugin declarations, or deployment assumptions are imported. |
 
 ## Completion gates
 
-1. Import and verify the exact JSONL source file. Until then, `imported_into_repository` remains false.
+1. The canonical catalog import is complete and checksum-verified; the manifest records this state.
 2. Keep every widget slug pending until a real UI contract and real server-side action exist.
 3. Review Go/MCP/OAuth and webhook services independently before integration.
 4. Reconcile database schema and RLS only in the deferred database phase.

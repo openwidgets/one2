@@ -1,32 +1,28 @@
 # Capability registry integration
 
-The canonical source catalog is supplied in the one2-tools archive at:
+## Canonical source catalog
 
-`one2-merged-work/internal/registry/data/capabilities_10000.jsonl`
-
-The source contains 10,000 JSONL records. Its SHA-256 and validation summary are recorded in `source-manifest.json`.
-
-## Import location
-
-Preserve the source data byte-for-byte at:
+The canonical source is preserved byte-for-byte at:
 
 `lib/tools/registry/data/capabilities_10000.jsonl`
 
-Do not manually edit, re-key, or regenerate the source catalog during import. Keep app-specific enrichment in separate files so the upstream data can be verified against its recorded checksum. The loader deliberately refuses to start while `imported_into_repository` is false.
+The original archive path was `one2-merged-work/internal/registry/data/capabilities_10000.jsonl`. The committed file contains 10,000 records, is 10,646,294 bytes, and matches the pinned SHA-256 in `source-manifest.json`:
 
-## Import the source catalog
+`88a987a4aa63a0a95a0c06ba68e6b05e1b5a362cc3f5064c850ec9159efb4c11`
 
-Place the original JSONL file from the supplied archive in your local checkout, then run:
+The manifest marks `imported_into_repository: true`. Its notes record verification of the committed Git blob and source bytes.
+
+## Re-import and validate
+
+If the catalog ever needs to be re-imported from the original archive, use the checksum-pinned importer:
 
 ```bash
 npm run import:capabilities -- /absolute/path/to/capabilities_10000.jsonl
 ```
 
-The importer pins the expected byte count and SHA-256 from `source-manifest.json`, validates every record and widget mapping, refuses to overwrite a different destination catalog, copies the source byte-for-byte, and only then marks the manifest as imported. It writes to `lib/tools/registry/data/capabilities_10000.jsonl`. The source archive itself is not copied into the repository.
+The importer pins byte count and SHA-256, validates every record and widget mapping, refuses to overwrite a different destination catalog, copies source bytes unchanged, and updates the manifest only after verification.
 
-## Validate
-
-From the repository root:
+Validate the committed source with:
 
 ```bash
 npm run validate:capabilities -- lib/tools/registry/data/capabilities_10000.jsonl
@@ -41,15 +37,15 @@ The validator checks JSONL parsing, required fields, risk tiers, JSON Schema obj
 
 ## Metadata search
 
-The metadata-only search service is in `search.mjs` and its TypeScript declarations are in `search.d.mts`. The authenticated endpoint is `GET /api/tools/capabilities` with optional `q`, `module`, `limit`, and `organization_id` query parameters. A strict parser rejects unknown or duplicate parameters, non-canonical limits, oversized values, and blank explicit organization IDs before membership lookup or rate limiting. It requires a signed-in user with verified organization membership, is rate-limited per user, returns no-store responses on success and failure, and never executes a capability. Search is intentionally unavailable until the source catalog is imported and passes loader integrity checks.
+The metadata-only search service is in `search.mjs` and its TypeScript declarations are in `search.d.mts`. The authenticated endpoint is `GET /api/tools/capabilities` with optional `q`, `module`, `limit`, and `organization_id` query parameters. A strict parser rejects unknown or duplicate parameters, non-canonical limits, oversized values, and blank explicit organization IDs before membership lookup or rate limiting. It requires a signed-in user with verified organization membership, is rate-limited per user, returns no-store responses on success and failure, and never executes a capability.
 
 ## Widget mapping
 
-`../widget-map.json` is deliberately explicit. Only exact component matches are marked `implemented`; unresolved widget slugs remain `pending`. A pending widget must not be silently routed to a visually similar but semantically different component.
+`../widget-map.json` is deliberately explicit. All 12 catalog widget slugs are currently `pending`. The archive's 16 React files are generic prototype shells and their confirmation bridge can report a simulated dispatch without executing a real action. Do not mark a widget implemented until its real UI contract and server-side action are integrated and tested.
 
 ## Source import status
 
-The original catalog and prototype widget audit are tracked in [`docs/ONE2-TOOLS-SOURCE-IMPORT-STATUS.md`](../../../docs/ONE2-TOOLS-SOURCE-IMPORT-STATUS.md). The 10,000-record JSONL source is not committed yet. All 12 widget mappings remain pending: the archive's 16 React files are generic prototype shells and their confirmation bridge can report a simulated dispatch without executing a real action. Do not mark a widget implemented or the catalog imported until the actual source and production UI/action contracts are present.
+See [source import status](../../../docs/ONE2-TOOLS-SOURCE-IMPORT-STATUS.md) and [archive inventory](../../../docs/ONE2-TOOLS-ARCHIVE-INVENTORY.md).
 
 ## Important boundary
 
