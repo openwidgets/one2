@@ -6,17 +6,31 @@ import { readJsonBody } from "@/lib/security/request-validation";
 
 export const runtime = "nodejs";
 
+function trackingResponse(body: Record<string, unknown>, status = 200) {
+  return NextResponse.json(body, {
+    status,
+    headers: {
+      "Cache-Control": "no-store, max-age=0",
+      "Referrer-Policy": "no-referrer",
+    },
+  });
+}
+
 export async function POST(request: Request) {
   const ip = request.headers.get("x-real-ip") || "unknown";
   const limited = await enforceRateLimit({ key: `public-order:${ip}`, limit: 5, windowSeconds: 600 });
-  if (limited) return limited;
+  if (limited) {
+    limited.headers.set("Cache-Control", "no-store, max-age=0");
+    limited.headers.set("Referrer-Policy", "no-referrer");
+    return limited;
+  }
 
   const parsed = await readJsonBody<Record<string, unknown>>(request, 12000);
-  if (!parsed.ok) return NextResponse.json({ error: parsed.error }, { status: parsed.status });
+  if (!parsed.ok) return trackingResponse({ error: parsed.error }, parsed.status);
   const body = parsed.data;
   if (typeof body.slug !== "string" || typeof body.name !== "string" ||
       typeof body.contact !== "string" || !Array.isArray(body.items)) {
-    return NextResponse.json({ error: "Provide storefront, buyer and order details." }, { status: 400 });
+    return trackingResponse({ error: "Provide storefront, buyer and order details." }, 400);
   }
   const slug = body.slug.trim().toLowerCase();
   const name = body.name.trim();
@@ -24,7 +38,7 @@ export async function POST(request: Request) {
   if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug) || slug.length > 48 ||
       name.length < 2 || name.length > 100 ||
       contact.length < 5 || contact.length > 160 || /[\r\n]/.test(contact)) {
-    return NextResponse.json({ error: "Check the storefront, buyer name and contact details." }, { status: 400 });
+    return trackingResponse({ error: "Check the storefront, buyer name and contact details." }, 400);
   }
   if (body.items.length < 1 || body.items.length > 20 ||
       !body.items.every((item) => item && typeof item === "object" &&
@@ -33,10 +47,10 @@ export async function POST(request: Request) {
         Number.isInteger((item as Record<string, unknown>).quantity) &&
         Number((item as Record<string, unknown>).quantity) >= 1 &&
         Number((item as Record<string, unknown>).quantity) <= 99)) {
-    return NextResponse.json({ error: "Select valid catalog items and quantities." }, { status: 400 });
+    return trackingResponse({ error: "Select valid catalog items and quantities." }, 400);
   }
   const ids = body.items.map((item) => (item as Record<string, unknown>).itemId);
-  if (new Set(ids).size !== ids.length) return NextResponse.json({ error: "Remove duplicate item entries." }, { status: 400 });
+  if (new Set(ids).size !== ids.length) return trackingResponse({ error: "Remove duplicate item entries." }, 400);
 
   const trackingToken = randomUUID();
   const supabase = await createClient();
@@ -48,12 +62,12 @@ export async function POST(request: Request) {
     p_tracking_token: trackingToken,
   });
   if (error || !data?.[0]) {
-    return NextResponse.json({ error: "Could not place this order. The seller's catalogue may have changed." }, { status: 400 });
+    return trackingResponse({ error: "Could not place this order. The seller's catalogue may have changed." }, 400);
   }
   const order = data[0] as { order_id: string; subtotal_paise: number; currency_code: string };
-  return NextResponse.json({
+  return trackingResponse({
     success: true,
     order: { id: order.order_id, subtotalPaise: Number(order.subtotal_paise), currencyCode: order.currency_code, paymentStatus: "unpaid", trackingToken },
     message: "Order request received. Payment has not been collected.",
-  }, { status: 201, headers: { "Cache-Control": "no-store" } });
+  }, 201);
 }
