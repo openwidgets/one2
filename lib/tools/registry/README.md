@@ -47,6 +47,10 @@ The metadata-only search service is in `search.mjs` and its TypeScript declarati
 
 `../widget-map.json` is deliberately explicit. Only exact component matches are marked `implemented`; unresolved widget slugs remain `pending`. A pending widget must not be silently routed to a visually similar but semantically different component.
 
+## Source import status
+
+The original catalog and prototype widget audit are tracked in [`docs/ONE2-TOOLS-SOURCE-IMPORT-STATUS.md`](../../../docs/ONE2-TOOLS-SOURCE-IMPORT-STATUS.md). The 10,000-record JSONL source is not committed yet. All 12 widget mappings remain pending: the archive's 16 React files are generic prototype shells and their confirmation bridge can report a simulated dispatch without executing a real action. Do not mark a widget implemented or the catalog imported until the actual source and production UI/action contracts are present.
+
 ## Important boundary
 
 Catalog metadata is descriptive, not executable authority. The optional `hash_sig` field is retained for source compatibility only. It must never be treated as proof of caller identity, authorization, approval, or permission to execute a capability.
