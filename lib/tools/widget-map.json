@@ -28,9 +28,8 @@
     "reason": "No exact matching widget component exists in the ZIP UI; review lead-sourcing-table before mapping."
   },
   "pipeline-kanban-board": {
-    "status": "implemented",
-    "component": "app/ui/widgets/pipeline-kanban-board.tsx",
-    "reason": "Exact slug and component filename match."
+    "status": "pending",
+    "reason": "Source component is a prototype shell that calls the unimplemented one2_execute bridge and reports simulated confirmation when unavailable; port only after a real server-side action contract exists."
   },
   "revenue-forecast-chart": {
     "status": "pending",
@@ -45,8 +44,7 @@
     "reason": "No exact matching widget component exists in the ZIP UI; implement in the widget-port batch."
   },
   "whatsapp-preview-confirm": {
-    "status": "implemented",
-    "component": "app/ui/widgets/whatsapp-preview-confirm.tsx",
-    "reason": "Exact slug and component filename match."
+    "status": "pending",
+    "reason": "Source component is a prototype shell that calls the unimplemented one2_execute bridge and reports simulated confirmation when unavailable; port only after a real server-side action contract exists."
   }
 }
