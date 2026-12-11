@@ -60,5 +60,5 @@ test("every tracking API response, including errors and rate limits, is private 
   assert.match(responseHelper[0], /Cache-Control.*no-store/);
   assert.match(responseHelper[0], /Referrer-Policy.*no-referrer/);
   assert.match(createRoute, /if \(limited\) \{[\s\S]*limited\.headers\.set\("Cache-Control"/);
-  assert.doesNotMatch(createRoute, /return NextResponse\.json/);
+  assert.match(createRoute, /return trackingResponse\(data as Record<string, unknown>\)/);
 });
