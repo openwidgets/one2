@@ -1,7 +1,7 @@
 {
   "approval-action-card": {
     "status": "pending",
-    "reason": "No exact matching widget component exists in the ZIP UI; implement in the widget-port batch."
+    "reason": "No durable approval repository or reviewer authorization API exists yet; the approval UI must wait for Batch 11 database reconciliation."
   },
   "calendar-slot-picker": {
     "status": "pending",
@@ -13,7 +13,7 @@
   },
   "compliance-audit-log": {
     "status": "pending",
-    "reason": "No exact matching widget component exists in the ZIP UI; implement in the widget-port batch."
+    "reason": "Audit primitives exist, but no durable append-only audit store or read API exists yet; the audit UI must wait for Batch 11 database reconciliation."
   },
   "cpq-quote-builder": {
     "status": "pending",
@@ -24,12 +24,12 @@
     "reason": "No exact matching widget component exists in the ZIP UI; review gst-invoice-calculator and electronic-invoicing before mapping."
   },
   "lead-card-list": {
-    "status": "pending",
-    "reason": "No exact matching widget component exists in the ZIP UI; review lead-sourcing-table before mapping."
+    "status": "implemented",
+    "reason": "Implemented as the buyer-enquiry lead list using the authenticated, organization-scoped enquiry inbox and manager-authorized status update API."
   },
   "pipeline-kanban-board": {
-    "status": "pending",
-    "reason": "Source component is a prototype shell that calls the unimplemented one2_execute bridge and reports simulated confirmation when unavailable; port only after a real server-side action contract exists."
+    "status": "implemented",
+    "reason": "Implemented as a buyer-enquiry pipeline board for new, contacted and closed leads, backed by the authenticated, organization-scoped enquiry inbox and manager-authorized status update API."
   },
   "revenue-forecast-chart": {
     "status": "pending",

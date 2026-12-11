@@ -17,8 +17,9 @@ This is a planning and evidence document, not a claim that the application is pr
 | Capability runtime boundary | Present | Schema validation and trusted tenant injection are implemented. |
 | Capability dispatcher | Present (Batch 3) | Exact-slug handler registry, per-risk permission checks, timeout and typed outcomes exist; HTTP endpoint is dry-run only with no production handlers. |
 | Approval and audit primitives | Present (Batch 4) | Approval artifacts bind workspace, actor, capability, risk and input digest; audit records are hash-linked. No durable repository or reviewer API is enabled. |
+| CRM lead list and pipeline board | Present (Batch 5) | Uses authenticated, organization-scoped buyer-enquiry APIs; status changes require manager-level server authorization. |
 | Production capability execution | Not enabled | No production engine handlers are registered; never claim a catalog action was dispatched. |
-| Production widgets | 0 of 12 mapped | All widget slugs remain pending. |
+| Production widgets | 2 of 12 mapped | Lead list and pipeline board are implemented; remaining widget slugs are pending. |
 | Durable approval and immutable audit persistence | Deferred to Batch 11 | Requires database baseline, live schema and RLS reconciliation before additive migrations. |
 | MCP/OAuth | Not integrated | Source archive implementation is excluded pending security review. |
 | WhatsApp/Razorpay provider webhooks | Not integrated | Must fail closed and persist idempotent events. |
@@ -35,7 +36,7 @@ Do not copy the source archive's Go, MCP, OAuth, webhook, SQL migration, or seed
 2. **Registry runtime:** completed in Batch 2. Catalog caching, tenant-required schema validation, trusted tenant injection, and conservative risk policy are in place.
 3. **Execution foundation:** completed in Batch 3 as a fail-closed dispatcher and validation-only HTTP endpoint. The endpoint has no production handlers and cannot dispatch actions.
 4. **Approval and audit foundation:** completed in Batch 4. Canonical approval scope binding and hash-linked audit record primitives exist; durable repository, reviewer authorization/API, and persistence are deferred until database reconciliation in Batch 11.
-5. **CRM widgets:** implement lead/pipeline and approval/audit interfaces against real server actions.
+5. **CRM widgets:** completed in Batch 5 for the lead list and pipeline board, backed by the existing buyer-enquiry APIs. Approval and audit widgets remain pending until durable approval/audit APIs exist.
 6. **Finance widgets:** implement forecast, campaign funnel, quote, and invoice interfaces with validated read/write boundaries.
 7. **Operations widgets:** implement messaging preview, voice transcript, calendar slots, and webhook inspection.
 8. **MCP/OAuth:** authenticated MCP, real workspace identity, PKCE, strict redirect allowlists, token lifecycle, and no demo fallback.
