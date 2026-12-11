@@ -62,3 +62,11 @@ test("every tracking API response, including errors and rate limits, is private 
   assert.match(createRoute, /if \(limited\) \{[\s\S]*limited\.headers\.set\("Cache-Control"/);
   assert.match(createRoute, /return trackingResponse\(data as Record<string, unknown>\)/);
 });
+
+test("public tracking endpoint marks success, errors and rate limits as private", () => {
+  assert.match(trackRoute, /function trackingResponse/);
+  assert.match(trackRoute, /Cache-Control.*no-store/);
+  assert.match(trackRoute, /Referrer-Policy.*no-referrer/);
+  assert.match(trackRoute, /if \(limited\) \{[\s\S]*limited\.headers\.set\("Referrer-Policy"/);
+  assert.match(trackRoute, /return trackingResponse\(data as Record<string, unknown>\)/);
+});
