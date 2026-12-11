@@ -5,7 +5,7 @@
   "source_sha256": "88a987a4aa63a0a95a0c06ba68e6b05e1b5a362cc3f5064c850ec9159efb4c11",
   "source_bytes": 10646294,
   "source_records": 10000,
-  "imported_into_repository": false,
+  "imported_into_repository": true,
   "validation": {
     "jsonl_records": 10000,
     "unique_slugs": 10000,
@@ -28,9 +28,9 @@
     "hash_sig_format_16_hex": 10000
   },
   "notes": [
-    "The uploaded source catalog was inspected and validated locally for this batch.",
-    "The 10.6 MB JSONL data file is not yet committed to this repository; do not treat this manifest as the catalog itself.",
-    "The validator accepts the source hash_sig field but it is not an authorization or authenticity credential.",
-    "All 12 widget slugs are explicitly mapped in ../widget-map.json; 10 remain pending component integration."
+    "The canonical 10,000-record JSONL catalog is committed at data/capabilities_10000.jsonl.",
+    "The committed Git blob was verified against the source file using its Git blob SHA; source byte count and SHA-256 match the pinned values.",
+    "The source hash_sig field is not an authorization or authenticity credential.",
+    "All 12 widget slugs are explicitly mapped in ../widget-map.json; pending component integration remains tracked there."
   ]
 }
