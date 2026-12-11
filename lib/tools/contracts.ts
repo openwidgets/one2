@@ -26,6 +26,8 @@ export interface CapabilityManifest {
   widget_slug: string;
   tags: string[];
   input_schema: Record<string, unknown>;
+  /** Source-catalog integrity marker; never use as authorization evidence. */
+  hash_sig?: string;
 }
 
 export interface CapabilitySearchRequest {
