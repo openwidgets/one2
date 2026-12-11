@@ -29,6 +29,10 @@ The validator checks JSONL parsing, required fields, risk tiers, JSON Schema obj
 
 `loader.mjs` is the server-side loading boundary. It checks the manifest, byte size, SHA-256, record count, unique slugs and IDs, contiguous IDs, required fields, risk tiers, and exact widget-map coverage before returning records. It fails closed on missing or mismatched data and deep-freezes the returned registry. It does not execute capabilities or grant permissions.
 
+## Metadata search
+
+The metadata-only search service is in `search.mjs` and its TypeScript declarations are in `search.d.mts`. The authenticated endpoint is `GET /api/tools/capabilities` with optional `q`, `module`, `limit`, and `organization_id` query parameters. It requires a signed-in user with verified organization membership, is rate-limited per user, returns no-store responses, and never executes a capability. Search is intentionally unavailable until the source catalog is imported and passes loader integrity checks.
+
 ## Widget mapping
 
 `../widget-map.json` is deliberately explicit. Only exact component matches are marked `implemented`; unresolved widget slugs remain `pending`. A pending widget must not be silently routed to a visually similar but semantically different component.
