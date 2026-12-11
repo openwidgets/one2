@@ -1,6 +1,6 @@
 # one2 production readiness and implementation plan
 
-This is a planning and evidence document, not a claim that the application is production-ready. Status reflects repository inspection; live Supabase state, Vercel deployment, external provider credentials, and production traffic have not been verified here.
+This is a planning and evidence document, not a claim that the application is production-ready. Live Supabase state, Vercel deployment, external provider credentials, and production traffic have not been verified here.
 
 ## Current implementation
 
@@ -14,8 +14,9 @@ This is a planning and evidence document, not a claim that the application is pr
 | Delivery handoff and buyer tracking | Present in application and migrations 0065–0066 | Live migration/RPC deployment is unverified. |
 | Capability catalog | 10,000 records committed and checksum-verified | Metadata only; catalog records are not executable permissions. |
 | Capability metadata search | Present | Verified catalog is process-cached; discovery remains metadata-only. |
-| Capability runtime boundary | Present (Batch 2) | Schema shape and tenant injection helpers are implemented; all execution remains blocked pending dispatcher and approval/audit layers. |
-| Production capability execution | Not implemented | Must not claim successful dispatch. |
+| Capability runtime boundary | Present | Schema validation and trusted tenant injection are implemented. |
+| Capability dispatcher | Present (Batch 3) | Exact-slug handler registry, per-risk permission checks, timeout and typed outcomes exist; HTTP endpoint is dry-run only with no production handlers. |
+| Production capability execution | Not enabled | No production engine handlers are registered; never claim a catalog action was dispatched. |
 | Production widgets | 0 of 12 mapped | All widget slugs remain pending. |
 | Approval and immutable execution audit | Not implemented | Required before enabling writes or external actions. |
 | MCP/OAuth | Not integrated | Source archive implementation is excluded pending security review. |
@@ -25,15 +26,13 @@ This is a planning and evidence document, not a claim that the application is pr
 
 ## Source archive security disposition
 
-Do not copy the source archive's Go, MCP, OAuth, webhook, SQL migration, or seed code directly into production. The archive contains prototype behavior that requires independent replacement or review, including simulated execution confirmations, reviewer-sandbox identity defaults, fallback signing-secret behavior, webhook verification that can be skipped when secrets are absent, and unsafe assumptions about dispatch completion.
-
-The existing Next.js/Supabase application remains the authority for authentication, tenant identity, and permissions.
+Do not copy the source archive's Go, MCP, OAuth, webhook, SQL migration, or seed code directly into production. Its prototype execution and integration behavior must be independently replaced and reviewed. The existing Next.js/Supabase application remains authoritative for authentication, tenant identity, and permissions.
 
 ## Planned batches
 
-1. **Repository reconciliation:** correct stale import documentation, remove invalid dashboard links and dangling scripts, and establish an accurate release-readiness document.
-2. **Registry runtime:** cache the verified catalog, validate tenant-required input-schema structure and declared input fields, inject tenant identity only from trusted server context, and block execution under a conservative risk policy. Completed in Batch 2; no capability execution is enabled.
-3. **Execution foundation:** implement a real server-side dispatcher with typed outcomes, authorization, timeouts, and safe dry-run semantics.
+1. **Repository reconciliation:** completed in Batch 1.
+2. **Registry runtime:** completed in Batch 2. Catalog caching, tenant-required schema validation, trusted tenant injection, and conservative risk policy are in place.
+3. **Execution foundation:** completed in Batch 3 as a fail-closed dispatcher and validation-only HTTP endpoint. The endpoint has no production handlers and cannot dispatch actions.
 4. **Approval and audit:** persist approval decisions and immutable execution history; bind approvals to tenant, actor, capability, and input digest.
 5. **CRM widgets:** implement lead/pipeline and approval/audit interfaces against real server actions.
 6. **Finance widgets:** implement forecast, campaign funnel, quote, and invoice interfaces with validated read/write boundaries.

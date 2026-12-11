@@ -37,20 +37,28 @@ test("validates required fields, declared types, bounds, and unknown fields", ()
   assert.throws(() => prepareCapabilityInput(record, { entity_id: "x", injected: true }, "org-1"), /unknown field/);
 });
 
+test("rejects undeclared fields unless the schema explicitly permits additional properties", () => {
+  assert.throws(
+    () => prepareCapabilityInput(record, { entity_id: "x", extra: true }, "org-1"),
+    /unknown field/,
+  );
+});
+
 test("rejects malformed schemas and untrusted tenant context", () => {
   assert.throws(() => prepareCapabilityInput({ input_schema: { type: "object" } }, {}, "org-1"), /tenant boundary/);
   assert.throws(() => prepareCapabilityInput(record, { entity_id: "x" }, ""), /trusted tenant ID/);
 });
 
-test("risk policy overrides unsafe catalog approval flags and blocks all execution", () => {
+test("read-only execution is policy-eligible; all elevated tiers require approval", () => {
+  const read = evaluateCapabilityRisk({ risk_tier: "read", requires_approval: false });
+  assert.equal(read.requiresApproval, false);
+  assert.equal(read.executionAllowed, true);
   for (const risk_tier of ["write", "external_comms", "financial", "destructive"]) {
     const policy = evaluateCapabilityRisk({ risk_tier, requires_approval: false });
     assert.equal(policy.requiresApproval, true);
     assert.equal(policy.executionAllowed, false);
   }
-  const read = evaluateCapabilityRisk({ risk_tier: "read", requires_approval: false });
-  assert.equal(read.requiresApproval, false);
-  assert.equal(read.executionAllowed, false);
   const approvalRead = evaluateCapabilityRisk({ risk_tier: "read", requires_approval: true });
   assert.equal(approvalRead.requiresApproval, true);
+  assert.equal(approvalRead.executionAllowed, false);
 });

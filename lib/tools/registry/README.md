@@ -10,45 +10,26 @@ The original archive path was `one2-merged-work/internal/registry/data/capabilit
 
 `88a987a4aa63a0a95a0c06ba68e6b05e1b5a362cc3f5064c850ec9159efb4c11`
 
-The manifest marks `imported_into_repository: true`. Its notes record verification of the committed Git blob and source bytes.
+The manifest marks `imported_into_repository: true`.
 
-## Re-import and validate
+## Runtime and validation
 
-If the catalog ever needs to be re-imported from the original archive, use the checksum-pinned importer:
+The verified catalog is loaded by `loader.mjs`, checked against its pinned manifest and widget map, deep-frozen, and cached per server process. The loader also enforces tenant-required input-schema structure.
 
-```bash
-npm run import:capabilities -- /absolute/path/to/capabilities_10000.jsonl
-```
+`runtime-policy.mjs` validates input fields and injects `tenant_id` only from trusted server context. Its risk policy permits only read-tier capabilities without a catalog approval flag; all write, external communication, financial, destructive, or explicitly approval-required capabilities remain blocked pending Batch 4's approval workflow.
 
-The importer pins byte count and SHA-256, validates every record and widget mapping, refuses to overwrite a different destination catalog, copies source bytes unchanged, and updates the manifest only after verification.
+`dispatcher.mjs` dispatches only to an explicit handler registered under the exact capability slug. It validates the trusted context and input, requires a per-risk permission, bounds handler execution time, aborts cooperatively on timeout, and accepts only bounded JSON-object output. Handler failures are returned without leaking provider exception text.
 
-Validate the committed source with:
-
-```bash
-npm run validate:capabilities -- lib/tools/registry/data/capabilities_10000.jsonl
-npm test
-```
-
-The validator checks JSONL parsing, required fields, risk tiers, JSON Schema object shape, unique slugs and IDs, contiguous IDs, the expected 10,000-record count, and explicit mapping for every referenced widget slug.
-
-## Runtime loader
-
-`loader.mjs` is the server-side loading boundary. It checks the manifest, byte size, SHA-256, record count, unique slugs and IDs, contiguous IDs, required fields, risk tiers, tenant-required input-schema structure, and exact widget-map coverage before returning records. It fails closed on missing or mismatched data, deep-freezes the returned registry, and caches the verified immutable registry per resolved path tuple for the lifetime of the server process. Failed loads are evicted for retry. It does not execute capabilities or grant permissions.
-
-`runtime-policy.mjs` is a pre-execution boundary for later batches. It validates declared top-level input fields and injects `tenant_id` from trusted server context; a conflicting caller-supplied tenant is rejected. The current catalog's `tenant_id` requirement is enforced. `evaluateCapabilityRisk()` always blocks execution until the real dispatcher exists, and independently requires approval for every non-read risk tier even if a source row says `requires_approval: false`. This is intentionally conservative; it is not an execution handler.
+The authenticated `POST /api/tools/invoke` endpoint currently runs validation-only dry runs. It deliberately supplies an empty handler registry and grants membership users only `capabilities:dry_run`; no HTTP request can execute a catalog capability yet. A dry-run result means input validation completed and explicitly reports `side_effects: false`, not that an action was dispatched. The generic dispatcher can be exercised with test-only handlers, but no production engine adapters are registered.
 
 ## Metadata search
 
-The metadata-only search service is in `search.mjs` and its TypeScript declarations are in `search.d.mts`. The authenticated endpoint is `GET /api/tools/capabilities` with optional `q`, `module`, `limit`, and `organization_id` query parameters. A strict parser rejects unknown or duplicate parameters, non-canonical limits, oversized values, and blank explicit organization IDs before membership lookup or rate limiting. It requires a signed-in user with verified organization membership, is rate-limited per user, returns no-store responses on success and failure, and never executes a capability.
+The authenticated endpoint is `GET /api/tools/capabilities` with optional `q`, `module`, `limit`, and `organization_id`. It performs metadata discovery only and never executes a capability.
 
 ## Widget mapping
 
-`../widget-map.json` is deliberately explicit. All 12 catalog widget slugs are currently `pending`. The archive's 16 React files are generic prototype shells and their confirmation bridge can report a simulated dispatch without executing a real action. Do not mark a widget implemented until its real UI contract and server-side action are integrated and tested.
+All 12 catalog widget slugs remain `pending`. Do not mark a widget implemented until its real UI contract and server-side action are integrated and tested.
 
-## Source import status
+## Source archive boundary
 
-See [source import status](../../../docs/ONE2-TOOLS-SOURCE-IMPORT-STATUS.md) and [archive inventory](../../../docs/ONE2-TOOLS-ARCHIVE-INVENTORY.md).
-
-## Important boundary
-
-Catalog metadata is descriptive, not executable authority. The optional `hash_sig` field is retained for source compatibility only. It must never be treated as proof of caller identity, authorization, approval, or permission to execute a capability.
+Do not copy prototype Go, MCP, OAuth, webhook, SQL migration, or seed code directly into production. Catalog metadata and `hash_sig` are descriptive/source-integrity data, never authorization or execution authority.
