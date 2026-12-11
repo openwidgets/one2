@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { resolveOrganizationContext } from "@/lib/auth/organization-context";
 import { enforceRateLimit } from "@/lib/security/rate-limit";
-import { searchRepositoryCapabilities } from "@/lib/tools/registry/search.mjs";
+import { parseCapabilitySearchParams, searchRepositoryCapabilities } from "@/lib/tools/registry/search.mjs";
 
 export const runtime = "nodejs";
 
@@ -15,32 +15,33 @@ export async function GET(request: Request) {
     return NextResponse.json({ error: "Authentication required." }, { status: 401, headers: NO_STORE });
   }
 
-  const url = new URL(request.url);
-  const organization = await resolveOrganizationContext(
-    supabase,
-    user.id,
-    url.searchParams.get("organization_id"),
-  );
-  if (!organization.ok) return organization.response;
+  const parsed = parseCapabilitySearchParams(new URL(request.url).searchParams);
+  if (!parsed.ok) {
+    return NextResponse.json({ error: parsed.error }, { status: 400, headers: NO_STORE });
+  }
+
+  const organization = await resolveOrganizationContext(supabase, user.id, parsed.organizationId);
+  if (!organization.ok) {
+    organization.response.headers.set("Cache-Control", "no-store");
+    return organization.response;
+  }
 
   const limited = await enforceRateLimit({
     key: `capability-search:${user.id}`,
     limit: 60,
     windowSeconds: 60,
   });
-  if (limited) return limited;
-
-  const query = url.searchParams.get("q") ?? "";
-  const module = url.searchParams.get("module") ?? "";
-  const rawLimit = url.searchParams.get("limit");
-  const limit = rawLimit === null ? 20 : Number(rawLimit);
-
-  if (query.length > 120 || module.length > 80 || !Number.isInteger(limit) || limit < 1 || limit > 50) {
-    return NextResponse.json({ error: "Invalid capability search parameters." }, { status: 400, headers: NO_STORE });
+  if (limited) {
+    limited.headers.set("Cache-Control", "no-store");
+    return limited;
   }
 
   try {
-    const result = await searchRepositoryCapabilities({ query, module, limit });
+    const result = await searchRepositoryCapabilities({
+      query: parsed.query,
+      module: parsed.module,
+      limit: parsed.limit,
+    });
     return NextResponse.json(result, { headers: NO_STORE });
   } catch {
     return NextResponse.json(
