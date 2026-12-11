@@ -33,7 +33,9 @@ The validator checks JSONL parsing, required fields, risk tiers, JSON Schema obj
 
 ## Runtime loader
 
-`loader.mjs` is the server-side loading boundary. It checks the manifest, byte size, SHA-256, record count, unique slugs and IDs, contiguous IDs, required fields, risk tiers, and exact widget-map coverage before returning records. It fails closed on missing or mismatched data and deep-freezes the returned registry. It does not execute capabilities or grant permissions.
+`loader.mjs` is the server-side loading boundary. It checks the manifest, byte size, SHA-256, record count, unique slugs and IDs, contiguous IDs, required fields, risk tiers, tenant-required input-schema structure, and exact widget-map coverage before returning records. It fails closed on missing or mismatched data, deep-freezes the returned registry, and caches the verified immutable registry per resolved path tuple for the lifetime of the server process. Failed loads are evicted for retry. It does not execute capabilities or grant permissions.
+
+`runtime-policy.mjs` is a pre-execution boundary for later batches. It validates declared top-level input fields and injects `tenant_id` from trusted server context; a conflicting caller-supplied tenant is rejected. The current catalog's `tenant_id` requirement is enforced. `evaluateCapabilityRisk()` always blocks execution until the real dispatcher exists, and independently requires approval for every non-read risk tier even if a source row says `requires_approval: false`. This is intentionally conservative; it is not an execution handler.
 
 ## Metadata search
 

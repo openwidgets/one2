@@ -13,7 +13,8 @@ This is a planning and evidence document, not a claim that the application is pr
 | Order requests and seller fulfilment | Present | Does not collect payment or reserve stock. |
 | Delivery handoff and buyer tracking | Present in application and migrations 0065–0066 | Live migration/RPC deployment is unverified. |
 | Capability catalog | 10,000 records committed and checksum-verified | Metadata only; catalog records are not executable permissions. |
-| Capability metadata search | Present | Runtime caching and schema/tenant execution boundaries remain to be implemented. |
+| Capability metadata search | Present | Verified catalog is process-cached; discovery remains metadata-only. |
+| Capability runtime boundary | Present (Batch 2) | Schema shape and tenant injection helpers are implemented; all execution remains blocked pending dispatcher and approval/audit layers. |
 | Production capability execution | Not implemented | Must not claim successful dispatch. |
 | Production widgets | 0 of 12 mapped | All widget slugs remain pending. |
 | Approval and immutable execution audit | Not implemented | Required before enabling writes or external actions. |
@@ -31,7 +32,7 @@ The existing Next.js/Supabase application remains the authority for authenticati
 ## Planned batches
 
 1. **Repository reconciliation:** correct stale import documentation, remove invalid dashboard links and dangling scripts, and establish an accurate release-readiness document.
-2. **Registry runtime:** cache the verified catalog, validate input schemas, derive tenant context server-side, and introduce explicit risk-policy enforcement.
+2. **Registry runtime:** cache the verified catalog, validate tenant-required input-schema structure and declared input fields, inject tenant identity only from trusted server context, and block execution under a conservative risk policy. Completed in Batch 2; no capability execution is enabled.
 3. **Execution foundation:** implement a real server-side dispatcher with typed outcomes, authorization, timeouts, and safe dry-run semantics.
 4. **Approval and audit:** persist approval decisions and immutable execution history; bind approvals to tenant, actor, capability, and input digest.
 5. **CRM widgets:** implement lead/pipeline and approval/audit interfaces against real server actions.
