@@ -4,15 +4,15 @@ The canonical source catalog is supplied in the one2-tools archive at:
 
 `one2-merged-work/internal/registry/data/capabilities_10000.jsonl`
 
-The source contains 10,000 JSONL records. Its SHA-256 and the validation summary are recorded in `source-manifest.json`.
+The source contains 10,000 JSONL records. Its SHA-256 and validation summary are recorded in `source-manifest.json`.
 
 ## Import location
 
-When the source data is added to this repository, preserve it byte-for-byte at:
+Preserve the source data byte-for-byte at:
 
 `lib/tools/registry/data/capabilities_10000.jsonl`
 
-Do not manually edit, re-key, or regenerate the source catalog during import. Keep any app-specific enrichment in separate files so the upstream data can be verified against its recorded checksum.
+Do not manually edit, re-key, or regenerate the source catalog during import. Keep app-specific enrichment in separate files so the upstream data can be verified against its recorded checksum. The loader deliberately refuses to start while `imported_into_repository` is false.
 
 ## Validate
 
@@ -24,6 +24,10 @@ npm test
 ```
 
 The validator checks JSONL parsing, required fields, risk tiers, JSON Schema object shape, unique slugs and IDs, contiguous IDs, the expected 10,000-record count, and explicit mapping for every referenced widget slug.
+
+## Runtime loader
+
+`loader.mjs` is the server-side loading boundary. It checks the manifest, byte size, SHA-256, record count, unique slugs and IDs, contiguous IDs, required fields, risk tiers, and exact widget-map coverage before returning records. It fails closed on missing or mismatched data and deep-freezes the returned registry. It does not execute capabilities or grant permissions.
 
 ## Widget mapping
 
