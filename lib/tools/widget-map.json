@@ -1,0 +1,52 @@
+{
+  "approval-action-card": {
+    "status": "pending",
+    "reason": "No exact matching widget component exists in the ZIP UI; implement in the widget-port batch."
+  },
+  "calendar-slot-picker": {
+    "status": "pending",
+    "reason": "No exact matching widget component exists in the ZIP UI; implement in the widget-port batch."
+  },
+  "campaign-funnel-chart": {
+    "status": "pending",
+    "reason": "No exact matching widget component exists in the ZIP UI; do not substitute a semantically different chart."
+  },
+  "compliance-audit-log": {
+    "status": "pending",
+    "reason": "No exact matching widget component exists in the ZIP UI; implement in the widget-port batch."
+  },
+  "cpq-quote-builder": {
+    "status": "pending",
+    "reason": "No exact matching widget component exists in the ZIP UI; review cpq-quote-gst-card before mapping."
+  },
+  "gst-invoice-preview": {
+    "status": "pending",
+    "reason": "No exact matching widget component exists in the ZIP UI; review gst-invoice-calculator and electronic-invoicing before mapping."
+  },
+  "lead-card-list": {
+    "status": "pending",
+    "reason": "No exact matching widget component exists in the ZIP UI; review lead-sourcing-table before mapping."
+  },
+  "pipeline-kanban-board": {
+    "status": "implemented",
+    "component": "app/ui/widgets/pipeline-kanban-board.tsx",
+    "reason": "Exact slug and component filename match."
+  },
+  "revenue-forecast-chart": {
+    "status": "pending",
+    "reason": "No exact matching widget component exists in the ZIP UI; do not substitute finance-control-tower without a UI contract review."
+  },
+  "voice-call-transcript": {
+    "status": "pending",
+    "reason": "No exact matching widget component exists in the ZIP UI; review voice-call-console before mapping."
+  },
+  "webhook-inspector-card": {
+    "status": "pending",
+    "reason": "No exact matching widget component exists in the ZIP UI; implement in the widget-port batch."
+  },
+  "whatsapp-preview-confirm": {
+    "status": "implemented",
+    "component": "app/ui/widgets/whatsapp-preview-confirm.tsx",
+    "reason": "Exact slug and component filename match."
+  }
+}

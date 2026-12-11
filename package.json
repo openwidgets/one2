@@ -12,7 +12,9 @@
     "test:migrations": "node --test tests/check-migrations.test.mjs",
     "test": "node --test tests/*.test.mjs",
     "check:tenant-security": "node scripts/check-tenant-security.mjs",
-    "test:tenant-live-harness": "node --test tests/tenant-live-security-harness.test.mjs"
+    "test:tenant-live-harness": "node --test tests/tenant-live-security-harness.test.mjs",
+    "validate:capabilities": "node scripts/validate-capability-registry.mjs",
+    "import:capabilities": "node scripts/import-capability-registry.mjs"
   },
   "dependencies": {
     "@supabase/ssr": "^0.7.0",
