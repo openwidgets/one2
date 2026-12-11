@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "source_archive": "one2-tools-combined(1).zip",
+  "source_path": "one2-merged-work/internal/registry/data/capabilities_10000.jsonl",
+  "source_sha256": "88a987a4aa63a0a95a0c06ba68e6b05e1b5a362cc3f5064c850ec9159efb4c11",
+  "source_bytes": 10646294,
+  "source_records": 10000,
+  "imported_into_repository": false,
+  "validation": {
+    "jsonl_records": 10000,
+    "unique_slugs": 10000,
+    "ids": {
+      "first": 1,
+      "last": 10000,
+      "contiguous": true
+    },
+    "modules": 17,
+    "engines": 100,
+    "widget_slugs": 12,
+    "risk_tiers": {
+      "read": 5500,
+      "write": 3000,
+      "external_comms": 500,
+      "financial": 500,
+      "destructive": 500
+    },
+    "input_schema_type_object": 10000,
+    "hash_sig_format_16_hex": 10000
+  },
+  "notes": [
+    "The uploaded source catalog was inspected and validated locally for this batch.",
+    "The 10.6 MB JSONL data file is not yet committed to this repository; do not treat this manifest as the catalog itself.",
+    "The validator accepts the source hash_sig field but it is not an authorization or authenticity credential.",
+    "All 12 widget slugs are explicitly mapped in ../widget-map.json; 10 remain pending component integration."
+  ]
+}
