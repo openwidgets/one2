@@ -1,6 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { createClient } from "@/lib/supabase/server";
-import { safeInternalRedirect } from "@/lib/security/safe-redirect.js";
+import { safeInternalRedirect } from "@/lib/security/safe-redirect.mjs";
 
 export async function GET(request: NextRequest) {
   const { searchParams, origin } = new URL(request.url);

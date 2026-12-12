@@ -3,7 +3,7 @@ import { useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
-import { safeInternalRedirect } from "@/lib/security/safe-redirect.js";
+import { safeInternalRedirect } from "@/lib/security/safe-redirect.mjs";
 
 type Mode = "login" | "signup" | "reset";
 export function AuthForm({mode}:{mode:Mode}) {
@@ -15,7 +15,7 @@ export function AuthForm({mode}:{mode:Mode}) {
   try {
    const supabase=createClient();
    if(mode==="signup") {
-    const {error}=await supabase.auth.signUp({email,password,options:{data:{full_name:fullName},emailRedirectTo:`${window.location.origin}/auth/callback?next=/`}});
+    const {error}=await supabase.auth.signUp({email,password,options:{data:{full_name:fullName},emailRedirectTo:window.location.origin + "/auth/callback?next=/" }});
     if(error) throw error;
     setMessage("Account request received. Check your email to confirm your address.");
    } else if(mode==="login") {
@@ -23,7 +23,7 @@ export function AuthForm({mode}:{mode:Mode}) {
     const next=safeInternalRedirect(search.get("next")||"/",window.location.origin);
     router.replace(next); router.refresh();
    } else {
-    const {error}=await supabase.auth.resetPasswordForEmail(email,{redirectTo:`${window.location.origin}/auth/callback?next=/reset-password`});
+    const {error}=await supabase.auth.resetPasswordForEmail(email,{redirectTo:window.location.origin + "/auth/callback?next=/reset-password"});
     if(error) throw error; setMessage("If an account exists for that email, a reset link has been sent.");
    }
   } catch(e) { setError(e instanceof Error?e.message:"Something went wrong. Please try again."); }

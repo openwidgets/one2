@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { safeInternalRedirect } from "../lib/security/safe-redirect.js";
+import { safeInternalRedirect } from "../lib/security/safe-redirect.mjs";
 
 const origin = "https://one2.app";
 
