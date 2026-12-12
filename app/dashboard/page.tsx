@@ -29,7 +29,7 @@ export default async function DashboardPage() {
   return (
     <main className="home-page">
       <section className="dashboard-heading">
-        <p className="eyebrow">one2 workspace</p>
+        <p className="eyebrow">one2.app workspace</p>
         <h1>Good to have you here.</h1>
         <p className="muted">{user.email || "Signed-in account"} · Choose an area to continue.</p>
       </section>
@@ -43,7 +43,7 @@ export default async function DashboardPage() {
         ))}
       </section>
       <p className="muted dashboard-note">
-        Additional ERP and one2.tools modules are planned but are not available in this workspace yet.
+        More business, finance, people and automation modules are being integrated into this workspace.
       </p>
     </main>
   );
