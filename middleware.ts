@@ -32,7 +32,7 @@ export async function middleware(request: NextRequest) {
 
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
-  const isPublic = pathname.startsWith("/s/") || publicPaths.some((path) => pathname === path || pathname.startsWith(\`\${path}/\`));
+  const isPublic = pathname.startsWith("/s/") || publicPaths.some((path) => pathname === path || pathname.startsWith(path + "/"));
   if (!url || !key) {
     if (process.env.NODE_ENV === "production" && !isPublic) return NextResponse.json({ error: "Authentication service is not configured." }, { status: 503 });
     return response;
@@ -60,5 +60,5 @@ export async function middleware(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/((?!_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)"],
+  matcher: ["/((?!_next/static|_next/image|favicon.ico|.*\.(?:svg|png|jpg|jpeg|gif|webp)$).*)"],
 };
