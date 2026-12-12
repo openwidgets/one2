@@ -3,6 +3,7 @@ import { useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
+import { safeInternalRedirect } from "@/lib/security/safe-redirect.js";
 
 type Mode = "login" | "signup" | "reset";
 export function AuthForm({mode}:{mode:Mode}) {
@@ -19,7 +20,8 @@ export function AuthForm({mode}:{mode:Mode}) {
     setMessage("Account request received. Check your email to confirm your address.");
    } else if(mode==="login") {
     const {error}=await supabase.auth.signInWithPassword({email,password}); if(error) throw error;
-    const next=search.get("next")||"/"; router.replace(next.startsWith("/")&&!next.startsWith("//")?next:"/"); router.refresh();
+    const next=safeInternalRedirect(search.get("next")||"/",window.location.origin);
+    router.replace(next); router.refresh();
    } else {
     const {error}=await supabase.auth.resetPasswordForEmail(email,{redirectTo:`${window.location.origin}/auth/callback?next=/reset-password`});
     if(error) throw error; setMessage("If an account exists for that email, a reset link has been sent.");

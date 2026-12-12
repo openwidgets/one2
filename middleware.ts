@@ -8,16 +8,24 @@ export async function middleware(request: NextRequest) {
   let response = NextResponse.next({ request });
 
   // API handlers perform their own Supabase user and organization checks.
-  // Reject cross-origin cookie-authenticated mutations; native Bearer clients
-  // are not subject to browser Origin semantics.
+  // Cookie-authenticated mutations must prove same-origin intent. Native
+  // clients use a verified Bearer token and do not rely on browser Origin.
   if (pathname.startsWith("/api/")) {
     const mutating = ["POST", "PUT", "PATCH", "DELETE"].includes(request.method);
     const authorization = request.headers.get("authorization") || "";
+    const isBearer = /^Bearer\\s+/i.test(authorization);
     const origin = request.headers.get("origin");
-    if (mutating && !/^Bearer\s+/i.test(authorization) && origin) {
+    if (mutating && !isBearer) {
+      if (!origin) {
+        return NextResponse.json({ error: "Origin header required for cookie-authenticated API mutations." }, { status: 403 });
+      }
       try {
-        if (new URL(origin).origin !== request.nextUrl.origin) return NextResponse.json({ error: "Cross-origin API mutation rejected." }, { status: 403 });
-      } catch { return NextResponse.json({ error: "Invalid request origin." }, { status: 403 }); }
+        if (new URL(origin).origin !== request.nextUrl.origin) {
+          return NextResponse.json({ error: "Cross-origin API mutation rejected." }, { status: 403 });
+        }
+      } catch {
+        return NextResponse.json({ error: "Invalid request origin." }, { status: 403 });
+      }
     }
     return response;
   }
