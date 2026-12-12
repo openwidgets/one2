@@ -10,7 +10,7 @@
 |---:|---|---|
 | 01 | Source inventory and architecture | Complete source register, reuse decisions, unified architecture and this batch plan. |
 | 02 | Product naming and repository normalization | One2.app naming, clean module boundaries, source provenance and no separate product identity. |
-| 03 | Application shell and navigation | Unified responsive shell, module navigation, role-aware menus and shared design system. |
+| 03 | Application shell and navigation | Responsive one2.app header, workspace selector and active-state navigation for existing routes. Permission-aware menu visibility follows the access matrix in Batch 04. |
 | 04 | Identity, tenancy and access control | Verified auth, organization/branch membership, role/permission checks and tenant context on every server boundary. |
 | 05 | Shared domain contracts and service layer | Canonical IDs, money/date/status types, validation, service conventions and audit hooks. |
 | 06 | CRM core | Companies, contacts, leads, conversion, deals, pipelines, activities, tasks and timeline. |
@@ -57,5 +57,8 @@
 
 ## Current status
 
-- Batch 01: inventory and plan are being committed with this document.
-- Batches 02–33: not started.
+- Batch 01: complete — source inventory and architecture recorded.
+- Batch 02: complete — product naming and repository terminology normalized.
+- Batch 03: complete — unified header, workspace selector and responsive route navigation added.
+- Batch 04: next — verified identity, tenancy and access control.
+- Batches 05–33: not started.
