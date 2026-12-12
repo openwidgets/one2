@@ -1,14 +1,20 @@
-# one2 — Next.js web application and API
+# one2.app
 
-This repository contains the Next.js 15 / React 19 / TypeScript application for **one2** (`one2.app`). The current product includes Supabase authentication and organization workspaces, seller storefront and catalog management, public catalog discovery, buyer enquiries, order requests, seller fulfilment, delivery handoff, and private buyer order tracking.
+The unified one2.app repository contains the web application, APIs, commerce workflows, CRM foundation, tenant/workspace services, security controls and capability catalogue. All source projects are being consolidated into this product; no separate legacy applications are part of the target architecture.
 
-The repository also contains the checksum-verified 10,000-record one2.tools capability catalog and its metadata-only registry/search foundation. The catalog is data, not executable authority. Capability execution, approval workflows, production widgets, MCP/OAuth, and external provider integrations are not yet enabled.
+## Current implementation
+
+- Next.js 15 App Router, React 19 and TypeScript.
+- Supabase Auth/PostgreSQL integration and organization workspaces.
+- Seller storefront and catalogue management, public catalogue discovery, buyer enquiries, order requests, seller fulfilment, delivery handoff and private buyer order tracking.
+- CRM lead list and pipeline widgets backed by organization-scoped enquiry APIs.
+- Integrity-checked 10,000-record capability catalogue with metadata search and discovery.
+- Fail-closed tool registry, runtime policy and approval/audit primitives. Tool execution remains dry-run until verified handlers, identity binding, scopes and approvals are implemented.
+- Sequential Supabase migrations currently extend through 0066.
 
 ## Hosting
 
-**Primary deployment target: Vercel.** Import this repository into Vercel, select the Next.js framework preset, and use the repository root as the project root. See [VERCEL_DEPLOYMENT.md](./VERCEL_DEPLOYMENT.md).
-
-There is currently no Dockerfile in this repository. Container deployment is not a supported release path yet.
+**Primary deployment target: Vercel.** Import this repository, select the Next.js framework preset and use the repository root. See [VERCEL_DEPLOYMENT.md](./VERCEL_DEPLOYMENT.md).
 
 ## Stack
 
@@ -43,16 +49,16 @@ npm run build
 
 These are local validation commands; no claim is made that they have been run in this environment. Migration preflight checks numbering and basic DDL shape; it does not execute SQL. Apply migrations to a staging Supabase project and verify RLS/RPC behavior before production rollout.
 
-## Scope and release boundary
+## Release boundary
 
-The current commerce slice supports published seller storefronts, seller catalog management and discovery, buyer enquiries, order requests, seller-side order and delivery status, and private buyer tracking. Order requests do not collect or verify payment, reserve stock, or book a courier.
+The current commerce slice supports published seller storefronts, seller catalogue management and discovery, buyer enquiries, order requests, seller-side order and delivery status, and private buyer tracking. Order requests do not collect or verify payment, reserve stock, or book a courier.
 
-The capability registry currently supports integrity-checked catalog loading and metadata search only. All 12 widget mappings remain pending. It does not execute tools or grant permissions. MCP/OAuth, external messaging/payment integrations, webhook processing, and the full agent execution/approval platform remain future work.
+The CRM lead-list and pipeline widgets are implemented. The 10,000-record capability catalogue supports integrity-checked loading and metadata search; catalogue presence is not executable authority. The remaining catalogue widgets are pending. Tool execution, full agent workflows, MCP/OAuth, external messaging/payment integrations and webhook processing remain future work.
 
-Buyer demand broadcast, seller analytics, messaging/negotiation, checkout, PayU Split Settlements, UPI verification, courier booking/tracking, GST filing, secure P2P and blockchain anchoring also remain future work.
+GST filing, payroll, full accounting, procurement, inventory ledger, Flutter integration, website management, Google UCP, Meta commerce, Google Business Profile and autonomous marketing are in the consolidated implementation plan, not claimed as complete.
 
-See [PRODUCTION-READINESS.md](./docs/PRODUCTION-READINESS.md), [SECURITY.md](./SECURITY.md), and [VERCEL_DEPLOYMENT.md](./VERCEL_DEPLOYMENT.md) before launch.
+See [PROJECT-SOURCE-INVENTORY.md](./docs/PROJECT-SOURCE-INVENTORY.md), [IMPLEMENTATION-BATCH-PLAN.md](./docs/IMPLEMENTATION-BATCH-PLAN.md), [PRODUCTION-READINESS.md](./docs/PRODUCTION-READINESS.md), [SECURITY.md](./SECURITY.md) and [VERCEL_DEPLOYMENT.md](./VERCEL_DEPLOYMENT.md).
 
 ## Repository visibility
 
-This repository is currently public. Do not commit secrets, customer data, private signing keys, production exports or sensitive operational configuration. Review all source and dependency exposure before making the repository public long-term. Consider changing visibility to private before production if the project no longer needs public runners.
+This repository is currently public. Do not commit secrets, customer data, private signing keys, production exports or sensitive operational configuration. Review all source and dependency exposure before production.
