@@ -13,7 +13,7 @@ export async function middleware(request: NextRequest) {
   if (pathname.startsWith("/api/")) {
     const mutating = ["POST", "PUT", "PATCH", "DELETE"].includes(request.method);
     const authorization = request.headers.get("authorization") || "";
-    const isBearer = /^Bearer\\s+/i.test(authorization);
+    const isBearer = /^Bearer\s+/i.test(authorization);
     const origin = request.headers.get("origin");
     if (mutating && !isBearer) {
       if (!origin) {
@@ -32,7 +32,7 @@ export async function middleware(request: NextRequest) {
 
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
-  const isPublic = pathname.startsWith("/s/") || publicPaths.some((path) => pathname === path || pathname.startsWith(`${path}/`));
+  const isPublic = pathname.startsWith("/s/") || publicPaths.some((path) => pathname === path || pathname.startsWith(\`\${path}/\`));
   if (!url || !key) {
     if (process.env.NODE_ENV === "production" && !isPublic) return NextResponse.json({ error: "Authentication service is not configured." }, { status: 503 });
     return response;

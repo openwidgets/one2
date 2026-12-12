@@ -13,13 +13,13 @@ test("rejects protocol-relative and absolute foreign URLs", () => {
   assert.equal(safeInternalRedirect("https://evil.example/path", origin), "/");
 });
 
-test("rejects backslash-based URL parser escapes", () => {
-  assert.equal(safeInternalRedirect("/\\\\evil.example/path", origin), "/");
-  assert.equal(safeInternalRedirect("/%5c%5cevil.example/path", origin), "/%5c%5cevil.example/path");
+test("rejects raw and encoded backslash-based URL parser escapes", () => {
+  assert.equal(safeInternalRedirect("/\\evil.example/path", origin), "/");
+  assert.equal(safeInternalRedirect("/%5c%5cevil.example/path", origin), "/");
 });
 
 test("rejects control characters, non-path inputs and oversized values", () => {
-  assert.equal(safeInternalRedirect("/dashboard\\nLocation: https://evil.example", origin), "/");
+  assert.equal(safeInternalRedirect("/dashboard\nLocation: https://evil.example", origin), "/");
   assert.equal(safeInternalRedirect("dashboard", origin), "/");
   assert.equal(safeInternalRedirect("x".repeat(2049), origin), "/");
 });
