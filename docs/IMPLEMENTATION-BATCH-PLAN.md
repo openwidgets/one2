@@ -11,7 +11,7 @@
 | 01 | Source inventory and architecture | Complete source register, reuse decisions, unified architecture and this batch plan. |
 | 02 | Product naming and repository normalization | One2.app naming, clean module boundaries, source provenance and no separate product identity. |
 | 03 | Application shell and navigation | Responsive one2.app header, workspace selector and active-state navigation for existing routes. Permission-aware menu visibility follows the access matrix in Batch 04. |
-| 04 | Identity, tenancy and access control | Verified auth, organization/branch membership, role/permission checks and tenant context on every server boundary. |
+| 04 | Identity, tenancy and access control | Hardened same-origin auth redirects and cookie API mutations; added route-inventory authorization regression tests. Existing Supabase user verification, organization membership and manager permission checks are covered. Live RLS verification remains pending. |
 | 05 | Shared domain contracts and service layer | Canonical IDs, money/date/status types, validation, service conventions and audit hooks. |
 | 06 | CRM core | Companies, contacts, leads, conversion, deals, pipelines, activities, tasks and timeline. |
 | 07 | CRM advanced workspace | Notes, files metadata, tickets, products/line items, quotes, subscriptions, custom fields/objects and associations. |
@@ -60,5 +60,6 @@
 - Batch 01: complete — source inventory and architecture recorded.
 - Batch 02: complete — product naming and repository terminology normalized.
 - Batch 03: complete — unified header, workspace selector and responsive route navigation added.
-- Batch 04: next — verified identity, tenancy and access control.
-- Batches 05–33: not started.
+- Batch 04: implementation complete — safe auth redirects, strict Origin checks for cookie-authenticated API mutations, and API authorization boundary regression tests. Full tests/build and live Supabase RLS verification remain for final validation.
+- Batch 05: next — shared domain contracts and service layer.
+- Batches 06–33: not started.
